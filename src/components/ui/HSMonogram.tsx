@@ -11,9 +11,10 @@ export default function HSMonogram() {
   const sweepGroupRef = useRef<SVGGElement>(null);
   const lightSweepRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const intervalRef = useRef<number | null>(null);
 
   useEffect(() => {
-    // Abort if already animated or if already running
+    // Abort if already running
     if (tlRef.current) return;
 
     const hGroup = hGroupRef.current;
@@ -23,12 +24,10 @@ export default function HSMonogram() {
     const svg = svgRef.current;
 
     if (!hGroup || !sGroup || !sweepGroup || !lightSweep || !svg) {
-      // Refs not ready — make everything visible as fallback
       if (svg) gsap.set(svg, { opacity: 1 });
       return;
     }
 
-    // Always make SVG visible first (never leave it opacity:0)
     gsap.set(svg, { opacity: 1 });
 
     // Respect prefers-reduced-motion
@@ -39,36 +38,46 @@ export default function HSMonogram() {
       return;
     }
 
-    // Initial hidden state for animation
-    gsap.set(hGroup, { opacity: 0, y: 6 });
-    gsap.set(sGroup, { opacity: 0, y: 6 });
-    gsap.set(sweepGroup, { opacity: 0, x: -100 });
-    gsap.set(lightSweep, { opacity: 0, xPercent: -100 });
+    function runAnimation() {
+      if (!hGroup || !sGroup || !sweepGroup || !lightSweep) return;
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        // Ensure fully clean state after animation
-        gsap.set([hGroup, sGroup, sweepGroup], { clearProps: 'all' });
-        gsap.set(lightSweep, { opacity: 0 });
-      },
-    });
-    tlRef.current = tl;
+      // Reset to initial hidden state
+      gsap.set(hGroup, { opacity: 0, y: 6 });
+      gsap.set(sGroup, { opacity: 0, y: 6 });
+      gsap.set(sweepGroup, { opacity: 0, x: -100 });
+      gsap.set(lightSweep, { opacity: 0, xPercent: -100 });
 
-    // 1. H_MONOGRAM reveal
-    tl.to(hGroup, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0);
-    // 2. S_MONOGRAM reveal
-    tl.to(sGroup, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.4);
-    // 3. CRIMSON_SWEEP slides in then out
-    tl.to(sweepGroup, { opacity: 1, x: 0, duration: 0.4, ease: 'power2.inOut' }, 0.7);
-    tl.to(sweepGroup, { x: 100, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.25);
-    // 4. Final light sweep
-    tl.to(lightSweep, { opacity: 0.4, duration: 0.15 }, 1.4);
-    tl.to(lightSweep, { xPercent: 160, duration: 0.5, ease: 'power1.inOut' }, 1.4);
-    tl.to(lightSweep, { opacity: 0, duration: 0.15 }, 1.75);
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // Clean final state
+          gsap.set([hGroup, sGroup, sweepGroup], { clearProps: 'all' });
+          gsap.set(lightSweep, { opacity: 0 });
+          tlRef.current = null;
+          // Schedule next run after 5 seconds
+          intervalRef.current = window.setTimeout(runAnimation, 5000);
+        },
+      });
+      tlRef.current = tl;
+
+      // 1. H_MONOGRAM reveal
+      tl.to(hGroup, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0);
+      // 2. S_MONOGRAM reveal
+      tl.to(sGroup, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.4);
+      // 3. CRIMSON_SWEEP slides in then out
+      tl.to(sweepGroup, { opacity: 1, x: 0, duration: 0.4, ease: 'power2.inOut' }, 0.7);
+      tl.to(sweepGroup, { x: 100, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.25);
+      // 4. Final light sweep
+      tl.to(lightSweep, { opacity: 0.4, duration: 0.15 }, 1.4);
+      tl.to(lightSweep, { xPercent: 160, duration: 0.5, ease: 'power1.inOut' }, 1.4);
+      tl.to(lightSweep, { opacity: 0, duration: 0.15 }, 1.75);
+    }
+
+    // Run immediately on mount
+    runAnimation();
 
     return () => {
-      tl.kill();
-      tlRef.current = null;
+      if (tlRef.current) { tlRef.current.kill(); tlRef.current = null; }
+      if (intervalRef.current) { clearTimeout(intervalRef.current); intervalRef.current = null; }
     };
   }, []);
 
