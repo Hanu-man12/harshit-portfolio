@@ -3,38 +3,18 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
-/**
- * HSMonogram — cinematic SVG lettermark animation for the navbar.
- *
- * Inlines the actual hs-monogram.svg paths so GSAP can target individual
- * groups by ref. The animation runs exactly once on mount (animatedRef guard).
- *
- * SVG viewBox: 250 80 1060 900  (taken directly from the source asset)
- *
- * Groups animated:
- *   H_MONOGRAM  — silver H letterform (H_LEFT_STEM, H_RIGHT_STEM, H_CROSSBAR + bevels)
- *   S_MONOGRAM  — crimson S letterform (S_UPPER, S_LOWER, S_FOLD + bevel)
- *   CRIMSON_SWEEP — diagonal ribbon (SWEEP_LEFT, SWEEP_RIGHT)
- *   sweepDiv    — DOM div for the final light-sweep overlay
- *
- * Animation sequence (GSAP timeline):
- *   t=0.0  H group fades in with y-drift
- *   t=0.4  S group fades in with y-drift
- *   t=0.7  CRIMSON_SWEEP slides in then out (x sweep)
- *   t=1.4  Light sweep div passes across the logo
- */
 export default function HSMonogram() {
-  const animatedRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const hGroupRef = useRef<SVGGElement>(null);
   const sGroupRef = useRef<SVGGElement>(null);
   const sweepGroupRef = useRef<SVGGElement>(null);
   const lightSweepRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
-    if (animatedRef.current) return;
-    animatedRef.current = true;
+    // Abort if already animated or if already running
+    if (tlRef.current) return;
 
     const hGroup = hGroupRef.current;
     const sGroup = sGroupRef.current;
@@ -42,47 +22,53 @@ export default function HSMonogram() {
     const lightSweep = lightSweepRef.current;
     const svg = svgRef.current;
 
-    if (!hGroup || !sGroup || !sweepGroup || !lightSweep || !svg) return;
+    if (!hGroup || !sGroup || !sweepGroup || !lightSweep || !svg) {
+      // Refs not ready — make everything visible as fallback
+      if (svg) gsap.set(svg, { opacity: 1 });
+      return;
+    }
+
+    // Always make SVG visible first (never leave it opacity:0)
+    gsap.set(svg, { opacity: 1 });
 
     // Respect prefers-reduced-motion
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       gsap.set([hGroup, sGroup, sweepGroup], { opacity: 1, x: 0, y: 0 });
-      gsap.set(svg, { opacity: 1 });
       gsap.set(lightSweep, { opacity: 0 });
       return;
     }
 
-    // Initial hidden state
-    gsap.set(svg, { opacity: 1 });
-    gsap.set(hGroup, { opacity: 0, y: 8 });
-    gsap.set(sGroup, { opacity: 0, y: 8 });
-    gsap.set(sweepGroup, { opacity: 0, x: -120 });
-    gsap.set(lightSweep, { opacity: 0, left: '-100%' });
+    // Initial hidden state for animation
+    gsap.set(hGroup, { opacity: 0, y: 6 });
+    gsap.set(sGroup, { opacity: 0, y: 6 });
+    gsap.set(sweepGroup, { opacity: 0, x: -100 });
+    gsap.set(lightSweep, { opacity: 0, xPercent: -100 });
 
-    const tl = gsap.timeline();
+    const tl = gsap.timeline({
+      onComplete: () => {
+        // Ensure fully clean state after animation
+        gsap.set([hGroup, sGroup, sweepGroup], { clearProps: 'all' });
+        gsap.set(lightSweep, { opacity: 0 });
+      },
+    });
+    tlRef.current = tl;
 
-    // 1. H_MONOGRAM reveal — stagger sub-elements
+    // 1. H_MONOGRAM reveal
     tl.to(hGroup, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0);
-
-    // 2. S_MONOGRAM reveal — starts at ~0.4s
+    // 2. S_MONOGRAM reveal
     tl.to(sGroup, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.4);
-
-    // 3. CRIMSON_SWEEP — slides in from left at ~0.7s
+    // 3. CRIMSON_SWEEP slides in then out
     tl.to(sweepGroup, { opacity: 1, x: 0, duration: 0.4, ease: 'power2.inOut' }, 0.7);
-    // 150ms hold then sweeps out to the right
-    tl.to(sweepGroup, { x: 120, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.25);
-
-    // 4. Final light sweep at ~1.4s
-    tl.to(lightSweep, { opacity: 0.4, duration: 0.15, ease: 'none' }, 1.4);
-    tl.to(lightSweep, { left: '100%', duration: 0.5, ease: 'power1.inOut' }, 1.4);
-    tl.to(lightSweep, { opacity: 0, duration: 0.15, ease: 'none' }, 1.75);
-
-    // 5. Settle — ensure clean final state
-    tl.set(lightSweep, { opacity: 0 });
+    tl.to(sweepGroup, { x: 100, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.25);
+    // 4. Final light sweep
+    tl.to(lightSweep, { opacity: 0.4, duration: 0.15 }, 1.4);
+    tl.to(lightSweep, { xPercent: 160, duration: 0.5, ease: 'power1.inOut' }, 1.4);
+    tl.to(lightSweep, { opacity: 0, duration: 0.15 }, 1.75);
 
     return () => {
       tl.kill();
+      tlRef.current = null;
     };
   }, []);
 
@@ -90,13 +76,13 @@ export default function HSMonogram() {
     <div
       ref={containerRef}
       className="hs-logo-container"
-      aria-hidden="true"
+      aria-label="HS monogram"
       style={{
         position: 'relative',
         display: 'inline-flex',
         alignItems: 'center',
         flexShrink: 0,
-        overflow: 'hidden',
+        overflow: 'visible',
       }}
     >
       {/* Inlined SVG from public/assets/logo/hs-monogram.svg */}
@@ -110,7 +96,6 @@ export default function HSMonogram() {
           display: 'block',
           height: 'clamp(32px, 4vw, 44px)',
           width: 'auto',
-          opacity: 0,
         }}
         className="hs-monogram-svg"
       >
@@ -168,7 +153,7 @@ export default function HSMonogram() {
         </defs>
 
         {/* S_MONOGRAM group */}
-        <g id="S_MONOGRAM" ref={sGroupRef}>
+        <g id="S_MONOGRAM" ref={sGroupRef} style={{ opacity: 1 }}>
           <path id="S_UPPER" fill="url(#hs-gRedMain)" d="
             M 815,410 C 820,365 858,336 905,330
             C 960,322 1020,320 1080,320 C 1160,318 1230,325 1274,345
@@ -190,7 +175,7 @@ export default function HSMonogram() {
         </g>
 
         {/* H_MONOGRAM group */}
-        <g id="H_MONOGRAM" ref={hGroupRef}>
+        <g id="H_MONOGRAM" ref={hGroupRef} style={{ opacity: 1 }}>
           <path id="H_RIGHT_STEM" fill="url(#hs-gSilverBlade)" d="
             M 1132,108 C 1050,160 985,205 935,235 C 880,270 815,300 765,335
             L 757,365 C 748,410 742,450 735,500 C 725,560 712,620 690,690
@@ -216,7 +201,7 @@ export default function HSMonogram() {
         </g>
 
         {/* CRIMSON_SWEEP group */}
-        <g id="CRIMSON_SWEEP" ref={sweepGroupRef}>
+        <g id="CRIMSON_SWEEP" ref={sweepGroupRef} style={{ opacity: 1 }}>
           <path id="SWEEP_LEFT" fill="url(#hs-gRedSweepL)" d="
             M 365,766 C 318,764 276,748 276,722 C 278,668 345,590 445,535
             C 535,488 640,456 722,450
