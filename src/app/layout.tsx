@@ -47,8 +47,9 @@ export const metadata: Metadata = {
     images: [{ url: '/images/og/og-image.svg', width: 1200, height: 630 }],
   },
   icons: {
-    icon: '/favicon.svg',
-    shortcut: '/favicon.svg',
+    icon: [{ url: '/assets/logo/hs-monogram.png', type: 'image/png' }],
+    shortcut: '/assets/logo/hs-monogram.png',
+    apple: '/assets/logo/hs-monogram.png',
   },
 };
 

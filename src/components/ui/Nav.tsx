@@ -232,8 +232,8 @@ export default function Nav() {
           cursor: pointer;
           text-decoration: none;
         }
-        .hs-brand-link:hover .hs-monogram-svg {
-          filter: drop-shadow(0 0 5px rgba(220, 20, 60, 0.7));
+        .hs-brand-link:hover .hs-logo-container {
+          filter: drop-shadow(0 0 6px rgba(220, 20, 60, 0.6));
           transform: scale(1.05);
         }
         [data-theme="light"] .hs-sig-img {
