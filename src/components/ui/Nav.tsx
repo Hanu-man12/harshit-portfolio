@@ -99,7 +99,7 @@ export default function Nav() {
             height={60}
             style={{
               filter:
-                'brightness(0) saturate(100%) invert(13%) sepia(95%) saturate(600%) hue-rotate(328deg) brightness(1.1)',
+                'brightness(0) saturate(100%) invert(22%) sepia(90%) saturate(900%) hue-rotate(322deg) brightness(1.3)',
               objectFit: 'contain',
               height: 'clamp(28px, 4vw, 48px)',
               width: 'auto',
