@@ -42,34 +42,42 @@ export default function HSMonogram() {
       if (!hGroup || !sGroup || !sweepGroup || !lightSweep) return;
 
       // Reset to initial hidden state
-      gsap.set(hGroup, { opacity: 0, y: 6 });
-      gsap.set(sGroup, { opacity: 0, y: 6 });
-      gsap.set(sweepGroup, { opacity: 0, x: -100 });
-      gsap.set(lightSweep, { opacity: 0, xPercent: -100 });
+      gsap.set(hGroup,     { opacity: 0, y: 6 });
+      gsap.set(sGroup,     { opacity: 0, y: 6 });
+      gsap.set(sweepGroup, { opacity: 0, clipPath: 'inset(0 100% 0 0)' });
+      gsap.set(lightSweep, { opacity: 0, xPercent: -120 });
 
       const tl = gsap.timeline({
         onComplete: () => {
-          // Clean final state
           gsap.set([hGroup, sGroup, sweepGroup], { clearProps: 'all' });
           gsap.set(lightSweep, { opacity: 0 });
           tlRef.current = null;
-          // Schedule next run after 5 seconds
           intervalRef.current = window.setTimeout(runAnimation, 5000);
         },
       });
       tlRef.current = tl;
 
-      // 1. H_MONOGRAM reveal
-      tl.to(hGroup, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0);
-      // 2. S_MONOGRAM reveal
-      tl.to(sGroup, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.4);
-      // 3. CRIMSON_SWEEP slides in then out
-      tl.to(sweepGroup, { opacity: 1, x: 0, duration: 0.4, ease: 'power2.inOut' }, 0.7);
-      tl.to(sweepGroup, { x: 100, opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.25);
-      // 4. Final light sweep
-      tl.to(lightSweep, { opacity: 0.4, duration: 0.15 }, 1.4);
-      tl.to(lightSweep, { xPercent: 160, duration: 0.5, ease: 'power1.inOut' }, 1.4);
-      tl.to(lightSweep, { opacity: 0, duration: 0.15 }, 1.75);
+      // ── Phase 1 (t=0): crimson light sparks on left edge as H starts forming
+      tl.to(lightSweep, { opacity: 0.25, duration: 0.12, ease: 'none' }, 0);
+
+      // ── Phase 2 (t=0 → 0.55s): H_MONOGRAM reveals; light tracks across H geometry
+      // H occupies roughly left-half of the logo (SVG x: 350–765)
+      // Light moves from far-left to center while H forms
+      tl.to(hGroup,     { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, 0);
+      tl.to(lightSweep, { xPercent: -20, duration: 0.55, ease: 'power1.inOut' }, 0);
+
+      // ── Phase 3 (t=0.4 → 0.9s): S_MONOGRAM forms; light continues rightward tracking S
+      // S occupies right-half of logo (SVG x: 815–1274)
+      tl.to(sGroup,     { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.4);
+      tl.to(lightSweep, { xPercent: 30, opacity: 0.35, duration: 0.5, ease: 'power1.inOut' }, 0.4);
+
+      // ── Phase 4 (t=0.75 → 1.2s): CRIMSON_SWEEP wipes in left-to-right (clipPath reveal)
+      // Light brightens and leads the sweep wipe edge
+      tl.to(sweepGroup, { opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: 0.45, ease: 'power2.inOut' }, 0.75);
+      tl.to(lightSweep, { xPercent: 90, opacity: 0.5, duration: 0.45, ease: 'power2.inOut' }, 0.75);
+
+      // ── Phase 5 (t=1.2 → 1.45s): light exits right edge as reveal completes
+      tl.to(lightSweep, { xPercent: 160, opacity: 0, duration: 0.25, ease: 'power1.in' }, 1.2);
     }
 
     // Run immediately on mount
@@ -222,7 +230,7 @@ export default function HSMonogram() {
         </g>
       </svg>
 
-      {/* Final light sweep overlay — crimson-to-transparent div */}
+      {/* Light that tracks the logo formation — synchronized with GSAP timeline */}
       <div
         ref={lightSweepRef}
         aria-hidden="true"
@@ -230,11 +238,12 @@ export default function HSMonogram() {
           position: 'absolute',
           top: 0,
           bottom: 0,
-          left: '-100%',
-          width: '60%',
-          background: 'linear-gradient(90deg, transparent 0%, rgba(220,20,60,0.5) 50%, transparent 100%)',
+          left: 0,
+          width: '45%',
+          background: 'linear-gradient(90deg, transparent 0%, rgba(220,20,60,0.45) 50%, transparent 100%)',
           pointerEvents: 'none',
           opacity: 0,
+          willChange: 'transform, opacity',
         }}
       />
 
