@@ -181,7 +181,7 @@ export default function ContactSection() {
         <header className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
           <p className="mb-4 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-[var(--accent)]"><span className="h-px w-8 bg-[var(--accent)]/60" />Get in touch<span className="h-px w-8 bg-[var(--accent)]/60" /></p>
           <h1 className="font-display text-5xl uppercase leading-[0.92] tracking-wide text-[var(--text)] sm:text-6xl md:text-7xl" style={{ fontFamily: 'var(--font-display)' }}>Let&apos;s build something <span className="text-[var(--accent)]">worth shipping.</span></h1>
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-[var(--text-muted)] sm:text-base">I&apos;m a developer passionate about building meaningful digital experiences through backend engineering, databases, cloud technologies, and AI. Whether it&apos;s exploring an idea, solving a technical challenge, or collaborating on something impactful, I&apos;m always open to connecting and building together.</p>
+          <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-[var(--text-muted)] sm:text-base">I&apos;m passionate about Computer Science and the engineering behind technology. With a strong foundation in programming, data structures and algorithms, database management systems, operating systems, computer networks, computer architecture, and software engineering, I enjoy understanding how systems work from the ground up. I&apos;m also exploring backend engineering, cloud computing, DevOps, and AI to turn technical knowledge into meaningful real-world solutions.</p>
         </header>
 
         <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
@@ -190,11 +190,11 @@ export default function ContactSection() {
             <p className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--text-muted)]">Direct lines</p>
             <h2 id="contact-direct-heading" className="mt-3 font-display text-3xl uppercase tracking-wide text-[var(--text)] sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>Find me here</h2>
             <h3 className="mt-6 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">Behind the code</h3>
-            <p className="mt-2 max-w-lg text-sm leading-7 text-[var(--text-muted)]">Backend-focused developer with a growing interest in full-stack development. I enjoy working with databases, cloud infrastructure, AI-powered solutions, and building practical applications.</p>
+            <p className="mt-2 max-w-lg text-sm leading-7 text-[var(--text-muted)]">I&apos;m a Computer Science enthusiast driven by curiosity about how technology works, from low-level computing concepts to modern software systems. I enjoy programming, solving problems, exploring algorithms, understanding system architecture, and learning how different areas of computing come together to build impactful solutions. For me, Computer Science is not just about writing code—it&apos;s about understanding the logic, systems, and engineering behind it.</p>
             <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/70 p-4 sm:p-5">
               <h3 className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[var(--text)]">Currently exploring</h3>
               <ul className="mt-3 grid gap-2 text-sm text-[var(--text-muted)] sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                {['Backend Development & Database Systems', 'Cloud Computing & DevOps', 'AI & Machine Learning', 'Full-Stack Development'].map(item => <li key={item} className="flex items-start gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />{item}</li>)}
+                {['Programming & Data Structures', 'Algorithms & Problem Solving', 'Database Systems & SQL', 'Operating Systems', 'Computer Networks', 'Computer Architecture', 'Cloud Computing & DevOps', 'AI & Machine Learning', 'Software Engineering & System Design'].map(item => <li key={item} className="flex items-start gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />{item}</li>)}
               </ul>
             </div>
             <div className="mt-5">
