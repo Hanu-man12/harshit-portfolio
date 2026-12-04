@@ -37,12 +37,12 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Harshit Shaw - Cloud Engineer',
+    default: 'Harshit Shaw',
     template: '%s | Harshit Shaw',
   },
   description: 'Building scalable backend systems, working with PostgreSQL, and exploring real-world AI & cloud solutions.',
   openGraph: {
-    title: 'Harshit Shaw - Cloud Engineer',
+    title: 'Harshit Shaw',
     description: 'Building scalable backend systems, working with PostgreSQL, and exploring real-world AI & cloud solutions.',
     images: [{ url: '/images/og/og-image.svg', width: 1200, height: 630 }],
   },

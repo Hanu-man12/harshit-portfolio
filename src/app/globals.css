@@ -399,3 +399,313 @@ body {
     animation: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CERTIFICATES SECTION — 3D Circular Carousel (scoped, cert- prefix)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.cert-section {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+
+/* Hint text */
+.cert-hint {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+  opacity: 0.6;
+  user-select: none;
+}
+
+/* ── Stage: the scrollable viewport for the 3D ring ── */
+.cert-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y; /* allow vertical scroll, horizontal is handled manually */
+}
+
+.cert-stage:active {
+  cursor: grabbing;
+}
+
+/* ── Perspective container — centred in stage ── */
+.cert-perspective {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Ring — holds all cards, rotated as one unit ── */
+.cert-ring {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ── Individual card ── */
+.cert-card {
+  position: absolute;
+  /* Cards are centred on the ring's origin point via inline marginLeft/marginTop */
+  top: 0;
+  left: 0;
+  /* Layout */
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cert-card:hover,
+.cert-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 24px var(--accent-glow), 0 0 6px var(--accent-glow);
+}
+
+/* ── HUD corner brackets ── */
+.cert-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 2;
+}
+.cert-corner-tl { top: 4px;    left: 4px;    border-top: 1.5px solid var(--accent); border-left: 1.5px solid var(--accent); }
+.cert-corner-tr { top: 4px;    right: 4px;   border-top: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+.cert-corner-bl { bottom: 4px; left: 4px;    border-bottom: 1.5px solid var(--accent); border-left: 1.5px solid var(--accent); }
+.cert-corner-br { bottom: 4px; right: 4px;   border-bottom: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
+
+/* ── Card image ── */
+.cert-card-img-wrap {
+  position: relative;
+  width: 100%;
+  /* 70% of card height for image, rest for footer */
+  height: 70%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cert-card-img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.cert-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none;
+}
+
+/* ── Card footer ── */
+.cert-card-footer {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.cert-card-issuer {
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.cert-card-title {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* ── Preview overlay ── */
+.cert-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: cert-fade-in 0.22s ease forwards;
+}
+
+@keyframes cert-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Preview panel ── */
+.cert-preview-panel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-width: min(900px, 92vw);
+  max-height: 90dvh;
+  width: 100%;
+  animation: cert-panel-in 0.28s cubic-bezier(0.34, 1.26, 0.64, 1) forwards;
+}
+
+@keyframes cert-panel-in {
+  from { opacity: 0; transform: scale(0.93) translateY(16px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+/* ── Preview close button ── */
+.cert-preview-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.cert-preview-close:hover,
+.cert-preview-close:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+/* ── Preview image wrapper ── */
+.cert-preview-img-wrap {
+  position: relative;
+  width: 100%;
+  /* 16:10 aspect — certificates are landscape */
+  aspect-ratio: 16 / 10;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.cert-preview-img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* ── Preview info ── */
+.cert-preview-info {
+  padding: 1rem 1.25rem 1.25rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.cert-preview-issuer {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+
+.cert-preview-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+  color: var(--text);
+  line-height: 1.1;
+  margin: 0 0 0.6rem;
+}
+
+.cert-preview-desc {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Light theme adjustments ── */
+[data-theme="light"] .cert-card {
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+[data-theme="light"] .cert-card:hover {
+  box-shadow: 0 0 20px var(--accent-glow), 0 4px 20px rgba(0,0,0,0.1);
+}
+
+[data-theme="light"] .cert-preview-overlay {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+/* ── Responsive card text tweaks ── */
+@media (max-width: 1023px) {
+  .cert-card-title {
+    font-size: 0.65rem;
+  }
+  .cert-card-issuer {
+    font-size: 0.48rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .cert-card-footer {
+    padding: 4px 6px;
+  }
+  .cert-card-title {
+    font-size: 0.58rem;
+  }
+  .cert-card-issuer {
+    font-size: 0.44rem;
+    letter-spacing: 0.08em;
+  }
+  .cert-preview-info {
+    padding: 0.75rem 1rem 1rem;
+  }
+  .cert-preview-title {
+    font-size: 1.1rem;
+  }
+}
+
+/* ── Reduced motion — still show, no transitions ── */
+@media (prefers-reduced-motion: reduce) {
+  .cert-card {
+    transition: none;
+  }
+  .cert-preview-overlay,
+  .cert-preview-panel {
+    animation: none;
+  }
+}
