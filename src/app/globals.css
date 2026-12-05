@@ -303,6 +303,53 @@
   .pl-root { display: none; }
 }
 
+/* Small scroll-synchronised particles attached to the existing progress laser. */
+.scroll-laser-sparks {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.scroll-laser-sparks::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: #f56a76;
+  box-shadow: 0 0 5px 2px rgba(221, 26, 46, 0.48);
+  opacity: 0;
+}
+.scroll-laser-sparks i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ff9ba2;
+  box-shadow: 0 0 4px 1px rgba(225, 39, 58, 0.62);
+  opacity: 0;
+}
+.scroll-laser-sparks.is-emitting::before { animation: scroll-laser-flash 360ms ease-out both; }
+.scroll-laser-sparks.is-emitting i { animation: scroll-laser-particle 420ms ease-out both; }
+@keyframes scroll-laser-flash {
+  0% { opacity: 0.85; transform: scale(0.55); }
+  35% { opacity: 0.58; transform: scale(1.35); }
+  100% { opacity: 0; transform: scale(0.2); }
+}
+@keyframes scroll-laser-particle {
+  0% { opacity: 0.95; transform: translate(0, 0) scale(0.8); }
+  28% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(0.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-laser-sparks.is-emitting::before,
+  .scroll-laser-sparks.is-emitting i { animation: none; }
+}
+
 @theme {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -406,9 +453,13 @@ body {
 
 /* ── Section wrapper ── */
 .cert-section {
-  padding-top: 4rem;
-  padding-bottom: 1.5rem;
+  padding-top: clamp(4rem, 6vw, 6rem);
+  padding-bottom: 2rem;
   overflow: hidden;
+  color: #f0eeee;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(70, 0, 10, 0.24), transparent 52%),
+    #050304;
 }
 
 /* ══════════════════════════════════════
@@ -416,25 +467,29 @@ body {
 ══════════════════════════════════════ */
 .cert-heading-block {
   text-align: center;
-  padding: 0 1rem 2rem;
+  padding: 0 1rem 1.25rem;
 }
 
 .cert-heading {
   display: inline-flex;
   gap: 0;
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 10vw, 7rem);
+  align-items: baseline;
+  justify-content: center;
+  max-width: 100%;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.8rem, 7.2vw, 5.5rem);
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.055em;
   text-transform: uppercase;
-  margin: 0 0 1.25rem;
-  /* Subtle text shadow for depth */
-  filter: drop-shadow(0 2px 24px rgba(180,0,20,0.18));
+  white-space: nowrap;
+  margin: 0 0 1rem;
+  filter: drop-shadow(0 2px 24px rgba(180,0,20,0.22));
 }
 
 /* Silver/white left portion */
 .cert-heading-white {
-  color: #e8e8e8;
+  color: #f0eeee;
   text-shadow:
     0 0 40px rgba(220,220,220,0.12),
     0 2px 8px rgba(0,0,0,0.6);
@@ -442,7 +497,7 @@ body {
 
 /* Crimson-gradient right portion */
 .cert-heading-crimson {
-  background: linear-gradient(90deg, #d4d4d4 0%, #c8282e 55%, #8b0000 100%);
+  background: linear-gradient(100deg, #e7e1e1 0%, #e8b7bb 34%, #d02b38 72%, #a90a1d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -479,22 +534,64 @@ body {
     0 0 14px 4px rgba(220,57,70,0.5);
 }
 
-/* Light theme heading overrides */
+/* The showcase itself stays cinematic in either site theme. */
 [data-theme="light"] .cert-heading-white {
-  color: #111;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  color: #37363a;
+  background-image: linear-gradient(105deg, #37363a 0%, #77767c 22%, #45444a 44%, #ffffff 50%, #45444a 56%, #85848a 78%, #37363a 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.24);
 }
 [data-theme="light"] .cert-heading-crimson {
-  background: linear-gradient(90deg, #333 0%, #c1121f 55%, #7a0012 100%);
+  background: linear-gradient(100deg, #a40c20 0%, #8a091b 48%, #650514 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+[data-theme="light"] .cert-section {
+  color: #2b2729;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(153, 22, 39, 0.08), transparent 58%),
+    linear-gradient(180deg, #f2eeeb 0%, #eee9e6 100%);
+}
 [data-theme="light"] .cert-divider-line {
-  background: linear-gradient(90deg, transparent, rgba(193,18,31,0.6), transparent);
+  background: linear-gradient(90deg, transparent, rgba(145,15,31,0.72), transparent);
 }
 [data-theme="light"] .cert-divider-diamond {
-  background: var(--accent);
+  background: #a30d22;
+  box-shadow: 0 0 5px 1px rgba(163,13,34,0.55), 0 0 12px 3px rgba(163,13,34,0.22);
+}
+
+/* The silver sweep, red shimmer and divider pulse share one five-second cycle. */
+.cert-heading-white {
+  background-image: linear-gradient(105deg, #f0eeee 0%, #f0eeee 38%, #ffffff 48%, #ffffff 52%, #f0eeee 62%, #f0eeee 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: achievements-silver-sweep 5s ease-in-out infinite;
+}
+.cert-heading-crimson {
+  animation: achievements-crimson-shimmer 5s ease-in-out infinite;
+}
+.cert-divider-diamond {
+  animation: achievements-diamond-pulse 5s ease-in-out infinite;
+}
+@keyframes achievements-silver-sweep {
+  0%, 68%, 100% { background-position: 100% 0; }
+  84% { background-position: 0 0; }
+}
+@keyframes achievements-crimson-shimmer {
+  0%, 72%, 100% { filter: brightness(1) drop-shadow(0 0 18px rgba(200,40,46,0.35)); }
+  84% { filter: brightness(1.14) drop-shadow(0 0 22px rgba(205,24,43,0.42)); }
+}
+@keyframes achievements-diamond-pulse {
+  0%, 72%, 100% { box-shadow: 0 0 6px 2px var(--accent), 0 0 14px 4px rgba(220,57,70,0.5); }
+  84% { box-shadow: 0 0 9px 3px var(--accent), 0 0 20px 6px rgba(220,57,70,0.58); }
 }
 
 /* ══════════════════════════════════════
@@ -504,6 +601,7 @@ body {
   position: relative;
   width: 100%;
   overflow: hidden;
+  isolation: isolate;
   cursor: grab;
   user-select: none;
   touch-action: pan-y;
@@ -515,14 +613,31 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 60%, rgba(100,0,10,0.55) 0%, rgba(10,0,2,0.9) 55%, #030000 100%);
+    radial-gradient(ellipse at 50% 67%, rgba(108,0,14,0.46) 0%, rgba(28,2,7,0.82) 45%, rgba(5,2,3,0.98) 100%),
+    linear-gradient(180deg, #080507, #030203 72%, #080304);
   z-index: 0;
 }
 
-/* Light theme — keep it dark so the certificates pop, just slightly lighter maroon */
+/* Light theme — use a warm pearl stage while keeping the cards crisp. */
 [data-theme="light"] .cert-stage-bg {
   background:
-    radial-gradient(ellipse at 50% 60%, rgba(90,0,8,0.45) 0%, rgba(8,0,2,0.85) 55%, #0a0002 100%);
+    radial-gradient(ellipse at 52% 76%, rgba(214, 35, 53, 0.12) 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 60%, rgba(255,255,255,0.96) 0%, rgba(247,243,240,0.94) 52%, rgba(235,228,225,0.98) 100%),
+    linear-gradient(180deg, #f4f0ed, #ebe4e1 72%, #e6ddda);
+}
+
+[data-theme="light"] .cert-face {
+  border-color: rgba(154, 25, 43, 0.62);
+  background: #201719;
+  box-shadow: 0 5px 18px rgba(43, 24, 27, 0.2);
+}
+[data-theme="light"] .cert-face-back { background: #181113; }
+[data-theme="light"] .cert-rim {
+  box-shadow: inset 0 0 9px 1px rgba(236, 65, 81, 0.28), inset 0 0 2px 1px rgba(190, 30, 49, 0.5);
+}
+[data-theme="light"] .cert-orbit-glow {
+  border-color: rgba(209, 34, 53, 0.72);
+  box-shadow: 0 0 12px 1px rgba(209, 34, 53, 0.34), 0 0 38px 8px rgba(166, 20, 37, 0.2), 0 0 86px 20px rgba(110, 14, 26, 0.14);
 }
 
 /* ── HS monogram large background artwork ── */
@@ -538,7 +653,7 @@ body {
 .cert-bg-logo-img {
   object-fit: contain;
   object-position: center;
-  opacity: 0.12;
+  opacity: 0.18;
   /* Use the logo's natural silver/dark colours without recolouring */
   mix-blend-mode: screen;
   /* Override Next/Image absolute fill — position inside the flex container */
@@ -548,23 +663,26 @@ body {
   height: 70% !important;
 }
 
+[data-theme="light"] .cert-bg-logo-img {
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+}
+
 /* ── Orbit glow — crimson ellipse beneath cards ── */
 .cert-orbit-glow {
   position: absolute;
   left: 50%;
-  /* Vertically centred in stage so the glow sits under the front card */
-  top: 50%;
+  top: 78%;
   transform: translate(-50%, -50%);
-  width: 90%;
-  max-width: 900px;
-  height: 60px;
+  width: min(88%, 1000px);
+  height: clamp(36px, 5vw, 72px);
   border-radius: 50%;
-  background: transparent;
-  /* Layered radial glows to create the elliptical crimson ground ring */
+  border: 1px solid rgba(220, 30, 48, 0.62);
+  background: radial-gradient(ellipse at center, rgba(140, 8, 23, 0.16), transparent 68%);
   box-shadow:
-    0 0 60px 20px rgba(200,20,30,0.30),
-    0 0 120px 40px rgba(160,0,10,0.18),
-    0 0 200px 60px rgba(100,0,5,0.10);
+    0 0 12px 1px rgba(225, 28, 48, 0.42),
+    0 0 42px 8px rgba(170, 8, 24, 0.22),
+    0 0 100px 24px rgba(100, 0, 8, 0.13);
   pointer-events: none;
   z-index: 2;
 }
@@ -579,6 +697,7 @@ body {
   align-items: center;
   justify-content: center;
   perspective-origin: 50% 50%;
+  overflow: visible;
   z-index: 3;
 }
 
@@ -588,6 +707,7 @@ body {
   width: 0;
   height: 0;
   transform-style: preserve-3d;
+  transform-origin: center center;
   will-change: transform;
 }
 
@@ -828,6 +948,9 @@ body {
   .cert-face-issuer { font-size: 0.44rem; }
 }
 @media (max-width: 767px) {
+  .cert-section { padding-top: 4.5rem; }
+  .cert-heading { letter-spacing: 0.035em; }
+  .cert-heading-block { padding-bottom: 0.75rem; }
   .cert-face-footer { padding: 4px 5px; gap: 1px; }
   .cert-face-title  { font-size: 0.52rem; }
   .cert-face-issuer { font-size: 0.40rem; letter-spacing: 0.06em; }
@@ -835,10 +958,10 @@ body {
   .cert-preview-title { font-size: 1.1rem; }
   .cert-bg-logo-img { width: 72% !important; height: 80% !important; }
   .cert-orbit-glow {
-    width: 95%;
+    width: 92%;
     box-shadow:
-      0 0 40px 12px rgba(200,20,30,0.28),
-      0 0 80px 24px rgba(160,0,10,0.15);
+      0 0 10px 1px rgba(225,28,48,0.38),
+      0 0 32px 8px rgba(170,8,24,0.18);
   }
 }
 
@@ -846,6 +969,9 @@ body {
    REDUCED MOTION
 ══════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
+  .cert-heading-white,
+  .cert-heading-crimson,
+  .cert-divider-diamond { animation: none; }
   .cert-preview-overlay,
   .cert-preview-panel { animation: none; }
 }

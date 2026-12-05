@@ -13,10 +13,12 @@
  */
 
 import { useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { usePathname } from 'next/navigation';
 
 export default function ScrollProgressBar() {
   const barRef = useRef<HTMLDivElement>(null);
+  const sparkRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   // Reset on route change
@@ -29,6 +31,10 @@ export default function ScrollProgressBar() {
   useEffect(() => {
     const bar = barRef.current;
     if (!bar) return;
+    const spark = sparkRef.current;
+    let previousPct = -1;
+    let lastSparkAt = 0;
+    let sparkTimeout: number | undefined;
 
     function update() {
       const doc = document.documentElement;
@@ -36,13 +42,28 @@ export default function ScrollProgressBar() {
       const total = doc.scrollHeight - doc.clientHeight;
       const pct = total > 0 ? scrolled / total : 0;
       if (bar) bar.style.transform = `scaleX(${pct})`;
+      if (spark && pct !== previousPct) spark.style.left = `${pct * 100}%`;
+
+      const now = performance.now();
+      if (spark && previousPct >= 0 && Math.abs(pct - previousPct) > 0.001 && now - lastSparkAt >= 110) {
+        spark.classList.remove('is-emitting');
+        void spark.offsetWidth;
+        spark.classList.add('is-emitting');
+        if (sparkTimeout !== undefined) window.clearTimeout(sparkTimeout);
+        sparkTimeout = window.setTimeout(() => spark.classList.remove('is-emitting'), 440);
+        lastSparkAt = now;
+      }
+      previousPct = pct;
     }
 
     // Initial value for current page
     update();
 
     window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      if (sparkTimeout !== undefined) window.clearTimeout(sparkTimeout);
+    };
   }, [pathname]); // re-attach on each route so the new page's scroll is tracked
 
   return (
@@ -56,7 +77,7 @@ export default function ScrollProgressBar() {
         height: '3px',
         zIndex: 9999,
         pointerEvents: 'none',
-        overflow: 'hidden',
+        overflow: 'visible',
       }}
     >
       {/* Background track — faint, visible in light mode */}
@@ -82,6 +103,16 @@ export default function ScrollProgressBar() {
           willChange: 'transform',
         }}
       />
+      {/* Small bursts are positioned from the same scroll progress as the laser. */}
+      <div ref={sparkRef} className="scroll-laser-sparks" aria-hidden="true">
+        {[
+          ['-9px', '-5px'], ['-5px', '-10px'], ['0px', '-12px'],
+          ['5px', '-9px'], ['9px', '-4px'], ['7px', '4px'],
+          ['2px', '9px'], ['-5px', '7px'], ['-10px', '2px'],
+        ].map(([x, y], index) => (
+          <i key={index} style={{ '--spark-x': x, '--spark-y': y } as CSSProperties} />
+        ))}
+      </div>
     </div>
   );
 }

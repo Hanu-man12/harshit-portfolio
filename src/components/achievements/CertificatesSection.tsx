@@ -25,12 +25,24 @@
  * with standard perspective foreshortening giving natural depth to side cards.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 import gsap from 'gsap';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-import { useMediaTier } from '@/lib/useMediaTier';
+
+function subscribeToViewport(onChange: () => void) {
+  window.addEventListener('resize', onChange, { passive: true });
+  return () => window.removeEventListener('resize', onChange);
+}
+
+function getViewportWidth() {
+  return window.innerWidth;
+}
+
+function getServerViewportWidth() {
+  return 1280;
+}
 
 // ─── Certificate data ────────────────────────────────────────────────────────
 
@@ -120,20 +132,6 @@ const CERTIFICATES: Certificate[] = [
 const COUNT      = CERTIFICATES.length; // 9
 const ANGLE_STEP = 360 / COUNT;         // 40°
 
-/**
- * Geometry per tier.
- * radius: translateZ so front card is prominent and side cards show natural depth.
- *         For 9 cards: minimum non-overlap = cardW / (2 tan(π/9)) ≈ cardW × 1.56
- *         Use 1.7× for comfortable spacing matching the reference.
- * stageH: enough to show cards + orbit glow. No X tilt so only cardH + margin needed.
- * perspective: ~2.5× diameter for realistic but not exaggerated depth.
- */
-const TIERS = {
-  desktop: { radius: 500, cardW: 240, cardH: 168, perspective: 1200, stageH: 460 },
-  tablet:  { radius: 360, cardW: 180, cardH: 126, perspective:  900, stageH: 360 },
-  mobile:  { radius: 240, cardW: 130, cardH:  91, perspective:  640, stageH: 280 },
-} as const;
-
 // ─── Preview modal ────────────────────────────────────────────────────────────
 
 function CertPreview({ cert, onClose }: { cert: Certificate; onClose: () => void }) {
@@ -178,8 +176,13 @@ function CertPreview({ cert, onClose }: { cert: Certificate; onClose: () => void
 
 export default function CertificatesSection() {
   const reduced = useReducedMotion();
-  const tier    = useMediaTier();
-  const { radius, cardW, cardH, perspective, stageH } = TIERS[tier];
+  const viewportWidth = useSyncExternalStore(subscribeToViewport, getViewportWidth, getServerViewportWidth);
+  const cardW = Math.round(Math.min(280, Math.max(105, viewportWidth * 0.16)));
+  const cardH = Math.round(cardW * 0.7);
+  const stageGutter = viewportWidth < 768 ? 16 : 24;
+  const radius = Math.round(Math.min(500, Math.max(cardW * 0.82, (viewportWidth - cardW - stageGutter * 2) / 2)));
+  const perspective = Math.round(Math.max(500, radius * 4));
+  const stageH = Math.round(Math.max(280, cardH + 150, Math.min(560, viewportWidth * 0.3)));
 
   const rotationRef      = useRef(0);
   const ringRef          = useRef<HTMLDivElement>(null);
@@ -188,6 +191,7 @@ export default function CertificatesSection() {
   const [preview, setPreview] = useState<Certificate | null>(null);
 
   const dragRef = useRef({ active: false, startX: 0, startAngle: 0, lastX: 0, lastTime: 0, velocity: 0 });
+  const draggedRef = useRef(false);
 
   // Direct DOM write — zero React re-renders
   const applyRotation = useCallback((deg: number) => {
@@ -221,11 +225,13 @@ export default function CertificatesSection() {
   const onDragStart = useCallback((x: number) => {
     stopAutoRotate();
     momentumTweenRef.current?.kill();
+    draggedRef.current = false;
     dragRef.current = { active: true, startX: x, startAngle: rotationRef.current, lastX: x, lastTime: performance.now(), velocity: 0 };
   }, [stopAutoRotate]);
 
   const onDragMove = useCallback((x: number) => {
     if (!dragRef.current.active) return;
+    if (Math.abs(x - dragRef.current.startX) > 5) draggedRef.current = true;
     applyRotation(dragRef.current.startAngle + (x - dragRef.current.startX) * 0.3);
     const now = performance.now(), dt = now - dragRef.current.lastTime;
     if (dt > 0) dragRef.current.velocity = ((x - dragRef.current.lastX) / dt) * 16;
@@ -281,6 +287,13 @@ export default function CertificatesSection() {
   const openPreview = useCallback((cert: Certificate) => {
     stopAutoRotate(); momentumTweenRef.current?.kill(); setPreview(cert);
   }, [stopAutoRotate]);
+  const handleCardClick = useCallback((cert: Certificate) => {
+    if (draggedRef.current) {
+      window.setTimeout(() => { draggedRef.current = false; }, 0);
+      return;
+    }
+    openPreview(cert);
+  }, [openPreview]);
   const closePreview = useCallback(() => { setPreview(null); startAutoRotate(); }, [startAutoRotate]);
 
   return (
@@ -344,8 +357,13 @@ export default function CertificatesSection() {
                       marginTop:  -cardH / 2,
                       transform:  `rotateY(${theta}deg) translateZ(${radius}px)`,
                     }}
-                    onClick={() => openPreview(cert)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openPreview(cert); }}
+                    onClick={() => handleCardClick(cert)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openPreview(cert);
+                      }
+                    }}
                     role="button"
                     tabIndex={0}
                     aria-label={`View certificate: ${cert.title} from ${cert.issuer}`}
