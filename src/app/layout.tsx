@@ -7,6 +7,8 @@ import Footer from '@/components/ui/Footer';
 import PreLoader from '@/components/preloader/PreLoader';
 import { TransitionProvider } from '@/components/transitions/TransitionContext';
 import TransitionOverlay from '@/components/transitions/TransitionOverlay';
+import ScrollProgressBar from '@/components/ui/ScrollProgressBar';
+import CursorFollower from '@/components/ui/CursorFollower';
 
 const bebasNeue = Bebas_Neue({
   weight: '400',
@@ -80,6 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <TransitionProvider>
           <LenisProvider>
+            <ScrollProgressBar />
+            <CursorFollower />
             <PreLoader />
             <Nav />
             {children}

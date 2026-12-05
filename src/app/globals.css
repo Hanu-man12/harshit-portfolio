@@ -406,7 +406,8 @@ body {
 
 .cert-section {
   padding-top: 5rem;
-  padding-bottom: 5rem;
+  /* Reduced bottom padding — the AchievementsSection (Hackathon) follows immediately */
+  padding-bottom: 1.5rem;
 }
 
 /* Hint text */
@@ -416,26 +417,34 @@ body {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   opacity: 0.6;
   user-select: none;
 }
 
-/* ── Stage: the scrollable viewport for the 3D ring ── */
+/*
+  Stage — full-width relative to its nearest positioned ancestor (the section).
+  Breaking out of the padded column ensures the perspective origin aligns with
+  the viewport centre rather than the offset text column, eliminating the
+  right-shift artefact.
+*/
 .cert-stage {
   position: relative;
   width: 100%;
   overflow: hidden;
   cursor: grab;
   user-select: none;
-  touch-action: pan-y; /* allow vertical scroll, horizontal is handled manually */
+  touch-action: pan-y;
 }
 
 .cert-stage:active {
   cursor: grabbing;
 }
 
-/* ── Perspective container — centred in stage ── */
+/*
+  Perspective wrapper — absolutely fills the stage and places the
+  vanishing point at dead centre via flexbox.
+*/
 .cert-perspective {
   position: absolute;
   inset: 0;
@@ -444,7 +453,11 @@ body {
   justify-content: center;
 }
 
-/* ── Ring — holds all cards, rotated as one unit ── */
+/*
+  Ring — zero-size anchor at the centre of the perspective container.
+  All cards are children and use rotateY + translateZ to position themselves
+  around the ring. Only this element's rotateY changes during animation.
+*/
 .cert-ring {
   position: relative;
   width: 0;
@@ -456,10 +469,9 @@ body {
 /* ── Individual card ── */
 .cert-card {
   position: absolute;
-  /* Cards are centred on the ring's origin point via inline marginLeft/marginTop */
   top: 0;
   left: 0;
-  /* Layout */
+  /* marginLeft / marginTop set inline to -cardW/2, -cardH/2 */
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 4px;
@@ -470,6 +482,8 @@ body {
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .cert-card:hover,
@@ -495,10 +509,9 @@ body {
 .cert-card-img-wrap {
   position: relative;
   width: 100%;
-  /* 70% of card height for image, rest for footer */
-  height: 70%;
+  flex: 1 1 0;
+  min-height: 0;
   overflow: hidden;
-  flex-shrink: 0;
 }
 
 .cert-card-img {
@@ -520,6 +533,7 @@ body {
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .cert-card-issuer {
@@ -614,7 +628,6 @@ body {
 .cert-preview-img-wrap {
   position: relative;
   width: 100%;
-  /* 16:10 aspect — certificates are landscape */
   aspect-ratio: 16 / 10;
   flex-shrink: 0;
   overflow: hidden;
@@ -670,42 +683,23 @@ body {
   background: rgba(0, 0, 0, 0.72);
 }
 
-/* ── Responsive card text tweaks ── */
+/* ── Responsive card text ── */
 @media (max-width: 1023px) {
-  .cert-card-title {
-    font-size: 0.65rem;
-  }
-  .cert-card-issuer {
-    font-size: 0.48rem;
-  }
+  .cert-card-title  { font-size: 0.65rem; }
+  .cert-card-issuer { font-size: 0.48rem; }
 }
 
 @media (max-width: 767px) {
-  .cert-card-footer {
-    padding: 4px 6px;
-  }
-  .cert-card-title {
-    font-size: 0.58rem;
-  }
-  .cert-card-issuer {
-    font-size: 0.44rem;
-    letter-spacing: 0.08em;
-  }
-  .cert-preview-info {
-    padding: 0.75rem 1rem 1rem;
-  }
-  .cert-preview-title {
-    font-size: 1.1rem;
-  }
+  .cert-card-footer { padding: 4px 6px; }
+  .cert-card-title  { font-size: 0.58rem; }
+  .cert-card-issuer { font-size: 0.44rem; letter-spacing: 0.08em; }
+  .cert-preview-info  { padding: 0.75rem 1rem 1rem; }
+  .cert-preview-title { font-size: 1.1rem; }
 }
 
-/* ── Reduced motion — still show, no transitions ── */
+/* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  .cert-card {
-    transition: none;
-  }
+  .cert-card { transition: none; }
   .cert-preview-overlay,
-  .cert-preview-panel {
-    animation: none;
-  }
+  .cert-preview-panel { animation: none; }
 }

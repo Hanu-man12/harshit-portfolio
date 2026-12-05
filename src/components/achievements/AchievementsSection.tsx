@@ -8,7 +8,7 @@ import { staggerContainer, fadeUp } from '@/lib/motion';
 export default function AchievementsSection() {
   const visible = achievements.filter(a => a.visible);
   return (
-    <section id="achievements" className="py-24 px-6 md:px-16">
+    <section id="achievements" className="py-12 px-6 md:px-16">
       <div className="max-w-7xl mx-auto">
         <SectionHeading title="HACKATHON POSITIONS" />
         <motion.div

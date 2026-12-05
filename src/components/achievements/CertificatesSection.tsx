@@ -3,14 +3,24 @@
 /**
  * CertificatesSection — Cinematic 3D Circular Certificate Carousel
  *
- * Architecture:
- * - 9 cards arranged on a true circular ring using CSS perspective + per-card
- *   rotateY(θ) translateZ(radius). The ring container's rotateY drives all
- *   cards simultaneously — no translateX loops, no conveyor belt.
- * - GSAP is used for smooth momentum-based drag animation (gsap.quickTo /
- *   gsap.to with inertia-style ease). No GSAP plugins needed beyond core.
- * - Scroll laser uses a native scroll event + CSS transform. No layout shift.
- * - Preview modal locks body scroll and restores carousel state on close.
+ * Geometry:
+ *   - 9 cards sit on a circular ring. Each card is offset from the ring's
+ *     centre with:  rotateY(i * 40deg)  translateZ(radius)
+ *   - Rotating the ring's parent div rotates all cards together — genuine
+ *     circular 3D carousel, not a conveyor belt.
+ *
+ * Centring fix:
+ *   - The stage breaks out of the padded column by using left/right: 0
+ *     relative to the section (not the max-w column), and positions its
+ *     perspective origin at viewport centre via margin-auto on a full-width div.
+ *   - This prevents the right-shift caused by perspective being offset inside
+ *     a constrained text column.
+ *
+ * Animation:
+ *   - GSAP drives auto-rotation, momentum settle and drag — direct DOM
+ *     mutation, zero React re-renders during animation.
+ *
+ * Scroll laser and cursor follower live in layout.tsx (global). No local laser here.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -53,7 +63,7 @@ const CERTIFICATES: Certificate[] = [
     title: 'Artificial Intelligence Fundamentals',
     issuer: 'IBM SkillsBuild',
     description:
-      'Earned recognition for completing IBM SkillsBuild\'s Artificial Intelligence Fundamentals learning programme, building foundational knowledge of AI concepts and applications.',
+      "Earned recognition for completing IBM SkillsBuild's Artificial Intelligence Fundamentals learning programme, building foundational knowledge of AI concepts and applications.",
     image: '/assets/certificates/ibm-ai-fundamentals.png',
   },
   {
@@ -106,66 +116,29 @@ const CERTIFICATES: Certificate[] = [
   },
 ];
 
-const COUNT = CERTIFICATES.length;
-const ANGLE_STEP = 360 / COUNT; // degrees between cards
+const COUNT = CERTIFICATES.length;           // 9
+const ANGLE_STEP = 360 / COUNT;              // 40° per card
 
-// Radius and card dimensions per breakpoint
+/**
+ * Ring geometry per breakpoint.
+ *
+ * radius   — translateZ distance; determines how "spread" the ring is.
+ *            For 9 cards the optimal radius so front card doesn't overlap
+ *            neighbours: cardW / (2 * Math.tan(π/9)) ≈ cardW * 1.55
+ *            Desktop: 300 * 1.55 ≈ 465  → use 460
+ *            Tablet:  220 * 1.55 ≈ 341  → use 340
+ *            Mobile:  150 * 1.55 ≈ 232  → use 230
+ *
+ * perspective — should be ~2× diameter so depth is noticeable but not extreme.
+ *
+ * stageH   — visible viewport height for the carousel; cards travel ±radius
+ *            on the Z axis but the vertical clip only needs cardH + margin.
+ */
 const TIERS = {
-  desktop: { radius: 560, cardW: 280, cardH: 196, perspective: 1400 },
-  tablet:  { radius: 400, cardW: 220, cardH: 154, perspective: 1100 },
-  mobile:  { radius: 260, cardW: 160, cardH: 112, perspective:  800 },
+  desktop: { radius: 460, cardW: 300, cardH: 210, perspective: 1200, stageH: 440 },
+  tablet:  { radius: 340, cardW: 220, cardH: 154, perspective:  900, stageH: 340 },
+  mobile:  { radius: 230, cardW: 155, cardH: 108, perspective:  650, stageH: 260 },
 } as const;
-
-// ─── Scroll laser ─────────────────────────────────────────────────────────────
-
-function ScrollLaser() {
-  const barRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function onScroll() {
-      const doc = document.documentElement;
-      const scrolled = doc.scrollTop || document.body.scrollTop;
-      const total = doc.scrollHeight - doc.clientHeight;
-      const pct = total > 0 ? scrolled / total : 0;
-      if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${pct})`;
-      }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: '2px',
-        zIndex: 9998,
-        pointerEvents: 'none',
-        overflow: 'hidden',
-      }}
-    >
-      <div
-        ref={barRef}
-        style={{
-          transformOrigin: 'left center',
-          transform: 'scaleX(0)',
-          height: '100%',
-          width: '100%',
-          background:
-            'linear-gradient(90deg, transparent 0%, var(--accent) 20%, var(--accent) 80%, transparent 100%)',
-          boxShadow: '0 0 6px var(--accent), 0 0 12px var(--accent-glow)',
-          willChange: 'transform',
-        }}
-      />
-    </div>
-  );
-}
 
 // ─── Preview modal ────────────────────────────────────────────────────────────
 
@@ -175,14 +148,12 @@ interface PreviewProps {
 }
 
 function CertPreview({ cert, onClose }: PreviewProps) {
-  // Lock scroll
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  // Escape key
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', handler);
@@ -198,16 +169,9 @@ function CertPreview({ cert, onClose }: PreviewProps) {
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="cert-preview-panel">
-        {/* Close button */}
-        <button
-          className="cert-preview-close"
-          onClick={onClose}
-          aria-label="Close certificate preview"
-        >
+        <button className="cert-preview-close" onClick={onClose} aria-label="Close certificate preview">
           <X size={20} aria-hidden="true" />
         </button>
-
-        {/* Image */}
         <div className="cert-preview-img-wrap">
           <Image
             src={cert.image}
@@ -218,8 +182,6 @@ function CertPreview({ cert, onClose }: PreviewProps) {
             priority
           />
         </div>
-
-        {/* Info */}
         <div className="cert-preview-info">
           <p className="cert-preview-issuer">{cert.issuer}</p>
           <h3 className="cert-preview-title">{cert.title}</h3>
@@ -234,32 +196,25 @@ function CertPreview({ cert, onClose }: PreviewProps) {
 
 export default function CertificatesSection() {
   const reduced = useReducedMotion();
-  const tier = useMediaTier();
-  const { radius, cardW, cardH, perspective } = TIERS[tier];
+  const tier    = useMediaTier();
+  const { radius, cardW, cardH, perspective, stageH } = TIERS[tier];
 
-  // Current rotation angle of the entire ring (degrees)
-  const rotationRef = useRef(0);
-  const ringRef = useRef<HTMLDivElement>(null);
-
-  // Preview state
+  const rotationRef      = useRef(0);
+  const ringRef          = useRef<HTMLDivElement>(null);
+  const autoTweenRef     = useRef<gsap.core.Tween | null>(null);
+  const momentumTweenRef = useRef<gsap.core.Tween | null>(null);
   const [preview, setPreview] = useState<Certificate | null>(null);
 
-  // Drag state refs (no re-renders during drag)
   const dragRef = useRef({
     active: false,
     startX: 0,
     startAngle: 0,
     lastX: 0,
-    lastDelta: 0,
     lastTime: 0,
     velocity: 0,
   });
 
-  // Auto-rotation tween ref
-  const autoTweenRef = useRef<gsap.core.Tween | null>(null);
-  const momentumTweenRef = useRef<gsap.core.Tween | null>(null);
-
-  // Apply rotation to DOM directly (no React state → no re-render)
+  // ── Direct DOM rotation ───────────────────────────────────────────────────
   const applyRotation = useCallback((deg: number) => {
     rotationRef.current = deg;
     if (ringRef.current) {
@@ -267,76 +222,72 @@ export default function CertificatesSection() {
     }
   }, []);
 
-  // Auto-rotate (slow, continuous)
+  // ── Auto-rotate ───────────────────────────────────────────────────────────
   const startAutoRotate = useCallback(() => {
     if (reduced) return;
     if (autoTweenRef.current) autoTweenRef.current.kill();
-    const start = { v: rotationRef.current };
-    autoTweenRef.current = gsap.to(start, {
-      v: rotationRef.current - 36000, // 100 full rotations worth
-      duration: 36000 / 6,            // 6 deg/s
+    const proxy = { v: rotationRef.current };
+    autoTweenRef.current = gsap.to(proxy, {
+      v: rotationRef.current - 36000,
+      duration: 36000 / 8,   // 8 deg/s — slow, cinematic
       ease: 'none',
-      onUpdate: () => applyRotation(start.v),
+      onUpdate: () => applyRotation(proxy.v),
     });
   }, [reduced, applyRotation]);
 
   const stopAutoRotate = useCallback(() => {
-    if (autoTweenRef.current) {
-      autoTweenRef.current.kill();
-      autoTweenRef.current = null;
-    }
+    autoTweenRef.current?.kill();
+    autoTweenRef.current = null;
   }, []);
 
   useEffect(() => {
     startAutoRotate();
     return () => {
       stopAutoRotate();
-      if (momentumTweenRef.current) momentumTweenRef.current.kill();
+      momentumTweenRef.current?.kill();
     };
   }, [startAutoRotate, stopAutoRotate]);
 
-  // ── Drag handlers ─────────────────────────────────────────────────────────
-
+  // ── Drag ─────────────────────────────────────────────────────────────────
   const onDragStart = useCallback((clientX: number) => {
     stopAutoRotate();
-    if (momentumTweenRef.current) momentumTweenRef.current.kill();
-    dragRef.current.active = true;
-    dragRef.current.startX = clientX;
-    dragRef.current.startAngle = rotationRef.current;
-    dragRef.current.lastX = clientX;
-    dragRef.current.lastDelta = 0;
-    dragRef.current.velocity = 0;
-    dragRef.current.lastTime = performance.now();
+    momentumTweenRef.current?.kill();
+    dragRef.current = {
+      active: true,
+      startX: clientX,
+      startAngle: rotationRef.current,
+      lastX: clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+    };
   }, [stopAutoRotate]);
 
   const onDragMove = useCallback((clientX: number) => {
     if (!dragRef.current.active) return;
     const dx = clientX - dragRef.current.startX;
-    // Scale: 1 pixel = 0.25 degrees
-    applyRotation(dragRef.current.startAngle + dx * 0.25);
+    applyRotation(dragRef.current.startAngle + dx * 0.3);
 
     const now = performance.now();
-    const dt = now - dragRef.current.lastTime;
+    const dt  = now - dragRef.current.lastTime;
     if (dt > 0) {
-      dragRef.current.velocity = (clientX - dragRef.current.lastX) / dt * 16; // deg per frame
+      dragRef.current.velocity = ((clientX - dragRef.current.lastX) / dt) * 16;
     }
-    dragRef.current.lastX = clientX;
+    dragRef.current.lastX    = clientX;
     dragRef.current.lastTime = now;
   }, [applyRotation]);
 
   const onDragEnd = useCallback(() => {
     if (!dragRef.current.active) return;
     dragRef.current.active = false;
-    const vel = dragRef.current.velocity * 0.25; // scale to degrees
+    const vel = dragRef.current.velocity * 0.3;
 
     if (Math.abs(vel) > 0.5) {
-      // Momentum settle
-      const target = { v: rotationRef.current };
-      momentumTweenRef.current = gsap.to(target, {
-        v: rotationRef.current + vel * 18,
-        duration: 1.6,
+      const proxy = { v: rotationRef.current };
+      momentumTweenRef.current = gsap.to(proxy, {
+        v: rotationRef.current + vel * 20,
+        duration: 1.8,
         ease: 'power3.out',
-        onUpdate: () => applyRotation(target.v),
+        onUpdate: () => applyRotation(proxy.v),
         onComplete: startAutoRotate,
       });
     } else {
@@ -344,80 +295,66 @@ export default function CertificatesSection() {
     }
   }, [applyRotation, startAutoRotate]);
 
-  // ── Mouse events ──────────────────────────────────────────────────────────
-
+  // ── Mouse ─────────────────────────────────────────────────────────────────
   const onMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     onDragStart(e.clientX);
   }, [onDragStart]);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => onDragMove(e.clientX);
-    const handleMouseUp = () => onDragEnd();
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    const mm = (e: MouseEvent) => onDragMove(e.clientX);
+    const mu = () => onDragEnd();
+    window.addEventListener('mousemove', mm);
+    window.addEventListener('mouseup', mu);
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mousemove', mm);
+      window.removeEventListener('mouseup', mu);
     };
   }, [onDragMove, onDragEnd]);
 
-  // ── Mouse wheel ───────────────────────────────────────────────────────────
-
+  // ── Wheel ─────────────────────────────────────────────────────────────────
   const onWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
     stopAutoRotate();
-    if (momentumTweenRef.current) momentumTweenRef.current.kill();
-    applyRotation(rotationRef.current - e.deltaY * 0.15);
-    // Restart auto-rotate after idle
-    if (momentumTweenRef.current) momentumTweenRef.current.kill();
-    const target = { v: rotationRef.current };
-    momentumTweenRef.current = gsap.delayedCall(0.8, startAutoRotate);
+    momentumTweenRef.current?.kill();
+    applyRotation(rotationRef.current - e.deltaY * 0.18);
+    momentumTweenRef.current = gsap.delayedCall(0.9, startAutoRotate) as unknown as gsap.core.Tween;
   }, [stopAutoRotate, applyRotation, startAutoRotate]);
 
-  // ── Touch events ──────────────────────────────────────────────────────────
-
-  const touchStartX = useRef(0);
-  const touchStartY = useRef(0);
-  const isTouchDrag = useRef(false);
+  // ── Touch ─────────────────────────────────────────────────────────────────
+  const touchRef = useRef({ startX: 0, startY: 0, dragging: false });
 
   const onTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-    isTouchDrag.current = false;
+    touchRef.current = { startX: e.touches[0].clientX, startY: e.touches[0].clientY, dragging: false };
   }, []);
 
   const onTouchMove = useCallback((e: React.TouchEvent) => {
-    const dx = e.touches[0].clientX - touchStartX.current;
-    const dy = e.touches[0].clientY - touchStartY.current;
+    const dx = e.touches[0].clientX - touchRef.current.startX;
+    const dy = e.touches[0].clientY - touchRef.current.startY;
 
-    // Decide axis on first significant move
-    if (!isTouchDrag.current) {
-      if (Math.abs(dx) > Math.abs(dy) + 4) {
-        isTouchDrag.current = true;
+    if (!touchRef.current.dragging) {
+      if (Math.abs(dx) > Math.abs(dy) + 5) {
+        touchRef.current.dragging = true;
         onDragStart(e.touches[0].clientX);
-      } else if (Math.abs(dy) > Math.abs(dx) + 4) {
-        // Vertical scroll — do not intercept
-        return;
+      } else if (Math.abs(dy) > Math.abs(dx) + 5) {
+        return; // vertical scroll wins
       }
     }
-
-    if (isTouchDrag.current) {
+    if (touchRef.current.dragging) {
       e.preventDefault();
       onDragMove(e.touches[0].clientX);
     }
   }, [onDragStart, onDragMove]);
 
   const onTouchEnd = useCallback(() => {
-    if (isTouchDrag.current) onDragEnd();
-    isTouchDrag.current = false;
+    if (touchRef.current.dragging) onDragEnd();
+    touchRef.current.dragging = false;
   }, [onDragEnd]);
 
-  // ── Preview helpers ───────────────────────────────────────────────────────
-
+  // ── Preview ───────────────────────────────────────────────────────────────
   const openPreview = useCallback((cert: Certificate) => {
     stopAutoRotate();
-    if (momentumTweenRef.current) momentumTweenRef.current.kill();
+    momentumTweenRef.current?.kill();
     setPreview(cert);
   }, [stopAutoRotate]);
 
@@ -426,106 +363,98 @@ export default function CertificatesSection() {
     startAutoRotate();
   }, [startAutoRotate]);
 
-  // ── Stage height for the carousel viewport ────────────────────────────────
-  // The stage must be tall enough to show cards + depth: radius * 2 roughly
-  const stageH = radius * 2 + cardH + 60;
-
   return (
     <>
-      <ScrollLaser />
-
       <section
         id="certificates"
         className="cert-section"
         aria-label="Certificates showcase"
       >
+        {/* Heading lives inside the normal content column */}
         <div className="mx-auto max-w-7xl px-6 md:px-16">
           <SectionHeading title="ACHIEVEMENTS" />
-
-          {/* Carousel hint */}
           <p className="cert-hint" aria-hidden="true">
             Drag to rotate · Click to view
           </p>
+        </div>
 
-          {/* ── 3D Stage ── */}
+        {/*
+          Stage is full-width relative to the section so the perspective
+          origin is always at viewport centre, independent of the padded column.
+          overflow:hidden clips cards that travel to the rear.
+        */}
+        <div
+          className="cert-stage"
+          style={{ height: stageH }}
+          onMouseDown={onMouseDown}
+          onWheel={onWheel}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+          role="region"
+          aria-label="Certificate carousel — drag or use touch to rotate"
+        >
+          {/* Perspective origin: dead centre of the stage */}
           <div
-            className="cert-stage"
-            style={{ height: stageH }}
-            onMouseDown={onMouseDown}
-            onWheel={onWheel}
-            onTouchStart={onTouchStart}
-            onTouchMove={onTouchMove}
-            onTouchEnd={onTouchEnd}
-            aria-label="Certificate carousel — drag or use touch to rotate"
-            role="region"
+            className="cert-perspective"
+            style={{ perspective: `${perspective}px`, perspectiveOrigin: '50% 50%' }}
           >
-            {/* Perspective wrapper */}
+            {/* Ring — the only element that rotates */}
             <div
-              className="cert-perspective"
-              style={{ perspective: `${perspective}px` }}
+              ref={ringRef}
+              className="cert-ring"
+              style={{ transformStyle: 'preserve-3d' }}
             >
-              {/* The ring — only this element rotates */}
-              <div
-                ref={ringRef}
-                className="cert-ring"
-                style={{ transformStyle: 'preserve-3d' }}
-              >
-                {CERTIFICATES.map((cert, i) => {
-                  const theta = i * ANGLE_STEP; // degrees
-                  return (
-                    <div
-                      key={cert.id}
-                      className="cert-card"
-                      style={{
-                        width: cardW,
-                        height: cardH,
-                        // Position card centred on the ring's origin.
-                        // marginLeft/marginTop shift half the card's own dimensions
-                        // so the card's centre aligns with the 3D origin point.
-                        marginLeft: -cardW / 2,
-                        marginTop: -cardH / 2,
-                        transform: `rotateY(${theta}deg) translateZ(${radius}px)`,
-                      }}
-                      onClick={() => openPreview(cert)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openPreview(cert); }}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`View certificate: ${cert.title} from ${cert.issuer}`}
-                    >
-                      {/* HUD corner brackets */}
-                      <span className="cert-corner cert-corner-tl" aria-hidden="true" />
-                      <span className="cert-corner cert-corner-tr" aria-hidden="true" />
-                      <span className="cert-corner cert-corner-bl" aria-hidden="true" />
-                      <span className="cert-corner cert-corner-br" aria-hidden="true" />
+              {CERTIFICATES.map((cert, i) => {
+                const theta = i * ANGLE_STEP;
+                return (
+                  <div
+                    key={cert.id}
+                    className="cert-card"
+                    style={{
+                      width:      cardW,
+                      height:     cardH,
+                      marginLeft: -cardW / 2,
+                      marginTop:  -cardH / 2,
+                      transform:  `rotateY(${theta}deg) translateZ(${radius}px)`,
+                    }}
+                    onClick={() => openPreview(cert)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openPreview(cert); }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View certificate: ${cert.title} from ${cert.issuer}`}
+                  >
+                    {/* HUD corner brackets */}
+                    <span className="cert-corner cert-corner-tl" aria-hidden="true" />
+                    <span className="cert-corner cert-corner-tr" aria-hidden="true" />
+                    <span className="cert-corner cert-corner-bl" aria-hidden="true" />
+                    <span className="cert-corner cert-corner-br" aria-hidden="true" />
 
-                      <div className="cert-card-img-wrap">
-                        <Image
-                          src={cert.image}
-                          alt={cert.title}
-                          fill
-                          className="cert-card-img"
-                          sizes={`${cardW * 2}px`}
-                          loading="lazy"
-                        />
-                        {/* Overlay gradient for readability */}
-                        <div className="cert-card-overlay" aria-hidden="true" />
-                      </div>
-
-                      <div className="cert-card-footer">
-                        <p className="cert-card-issuer">{cert.issuer}</p>
-                        <p className="cert-card-title">{cert.title}</p>
-                      </div>
+                    <div className="cert-card-img-wrap">
+                      <Image
+                        src={cert.image}
+                        alt={cert.title}
+                        fill
+                        className="cert-card-img"
+                        sizes={`${cardW * 2}px`}
+                        loading="lazy"
+                      />
+                      <div className="cert-card-overlay" aria-hidden="true" />
                     </div>
-                  );
-                })}
-              </div>
+
+                    <div className="cert-card-footer">
+                      <p className="cert-card-issuer">{cert.issuer}</p>
+                      <p className="cert-card-title">{cert.title}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-          {/* /carousel */}
         </div>
+        {/* /stage */}
       </section>
 
-      {/* Preview modal */}
       {preview && <CertPreview cert={preview} onClose={closePreview} />}
     </>
   );
