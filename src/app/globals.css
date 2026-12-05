@@ -406,28 +406,10 @@ body {
 
 .cert-section {
   padding-top: 5rem;
-  /* Reduced bottom padding — the AchievementsSection (Hackathon) follows immediately */
   padding-bottom: 1.5rem;
 }
 
-/* Hint text */
-.cert-hint {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-  opacity: 0.6;
-  user-select: none;
-}
-
-/*
-  Stage — full-width relative to its nearest positioned ancestor (the section).
-  Breaking out of the padded column ensures the perspective origin aligns with
-  the viewport centre rather than the offset text column, eliminating the
-  right-shift artefact.
-*/
+/* Stage — full-width so perspective origin aligns with viewport centre */
 .cert-stage {
   position: relative;
   width: 100%;
@@ -441,23 +423,53 @@ body {
   cursor: grabbing;
 }
 
-/*
-  Perspective wrapper — absolutely fills the stage and places the
-  vanishing point at dead centre via flexbox.
-*/
+/* ── HS monogram watermark background ── */
+.cert-bg-logo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cert-bg-logo-img {
+  object-fit: contain;
+  object-position: center;
+  opacity: 0.07;
+  /* Slight crimson tint to match the brand — multiply blends with the page bg */
+  mix-blend-mode: luminosity;
+  width: 60% !important;
+  height: 60% !important;
+  left: 20% !important;
+  top: 20% !important;
+  filter: brightness(0.9) saturate(0.4);
+}
+
+[data-theme="light"] .cert-bg-logo-img {
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+
+/* Perspective wrapper */
 .cert-perspective {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 1;
 }
 
-/*
-  Ring — zero-size anchor at the centre of the perspective container.
-  All cards are children and use rotateY + translateZ to position themselves
-  around the ring. Only this element's rotateY changes during animation.
-*/
+/* Tilt wrapper — static X tilt makes the disc appear angled */
+.cert-tilt {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+/* Ring — zero-size anchor; only rotateY changes during animation */
 .cert-ring {
   position: relative;
   width: 0;
@@ -474,7 +486,7 @@ body {
   /* marginLeft / marginTop set inline to -cardW/2, -cardH/2 */
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
   outline: none;
@@ -505,35 +517,33 @@ body {
 .cert-corner-bl { bottom: 4px; left: 4px;    border-bottom: 1.5px solid var(--accent); border-left: 1.5px solid var(--accent); }
 .cert-corner-br { bottom: 4px; right: 4px;   border-bottom: 1.5px solid var(--accent); border-right: 1.5px solid var(--accent); }
 
-/* ── Card image ── */
+/* ── Card image — contain so full certificate is always visible ── */
 .cert-card-img-wrap {
   position: relative;
   width: 100%;
-  flex: 1 1 0;
-  min-height: 0;
+  /* ~72% of card height for image, rest for footer */
+  height: 72%;
   overflow: hidden;
+  flex-shrink: 0;
+  background: var(--surface-2);
 }
 
 .cert-card-img {
-  object-fit: cover;
-  object-position: top center;
-}
-
-.cert-card-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.55) 100%);
-  pointer-events: none;
+  /* contain preserves full cert — no cropping of borders, text or QR codes */
+  object-fit: contain;
+  object-position: center;
 }
 
 /* ── Card footer ── */
 .cert-card-footer {
-  padding: 6px 8px;
+  padding: 6px 8px 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
   flex-shrink: 0;
+  flex: 1 1 0;
+  justify-content: center;
 }
 
 .cert-card-issuer {
@@ -670,17 +680,18 @@ body {
   margin: 0;
 }
 
-/* ── Light theme adjustments ── */
+/* ── Light theme ── */
 [data-theme="light"] .cert-card {
   box-shadow: 0 2px 12px rgba(0,0,0,0.08);
 }
-
 [data-theme="light"] .cert-card:hover {
   box-shadow: 0 0 20px var(--accent-glow), 0 4px 20px rgba(0,0,0,0.1);
 }
-
 [data-theme="light"] .cert-preview-overlay {
   background: rgba(0, 0, 0, 0.72);
+}
+[data-theme="light"] .cert-card-img-wrap {
+  background: #f4f4f4;
 }
 
 /* ── Responsive card text ── */
@@ -690,11 +701,17 @@ body {
 }
 
 @media (max-width: 767px) {
-  .cert-card-footer { padding: 4px 6px; }
+  .cert-card-footer { padding: 4px 6px 6px; }
   .cert-card-title  { font-size: 0.58rem; }
   .cert-card-issuer { font-size: 0.44rem; letter-spacing: 0.08em; }
   .cert-preview-info  { padding: 0.75rem 1rem 1rem; }
   .cert-preview-title { font-size: 1.1rem; }
+  .cert-bg-logo-img {
+    width: 80% !important;
+    height: 80% !important;
+    left: 10% !important;
+    top: 10% !important;
+  }
 }
 
 /* ── Reduced motion ── */

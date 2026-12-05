@@ -3,24 +3,20 @@
 /**
  * CertificatesSection — Cinematic 3D Circular Certificate Carousel
  *
- * Geometry:
- *   - 9 cards sit on a circular ring. Each card is offset from the ring's
- *     centre with:  rotateY(i * 40deg)  translateZ(radius)
- *   - Rotating the ring's parent div rotates all cards together — genuine
- *     circular 3D carousel, not a conveyor belt.
+ * Visual design:
+ *   The entire ring is tilted ~22° on the X axis so cards appear to lean back
+ *   like a physical disc seen from slightly above — this produces the angled,
+ *   floating, exhibition-style look. The Y-axis rotation (driven by drag /
+ *   auto-rotate) spins all cards together as one unit around the vertical
+ *   axis, while the tilt stays fixed.
  *
- * Centring fix:
- *   - The stage breaks out of the padded column by using left/right: 0
- *     relative to the section (not the max-w column), and positions its
- *     perspective origin at viewport centre via margin-auto on a full-width div.
- *   - This prevents the right-shift caused by perspective being offset inside
- *     a constrained text column.
+ *   Per-card transform:  rotateY(i * 40°)  translateZ(radius)
+ *   Ring wrapper:        rotateX(-22°)  — static tilt, applied once
+ *   Ring inner:          rotateY(currentAngle) — animated
  *
- * Animation:
- *   - GSAP drives auto-rotation, momentum settle and drag — direct DOM
- *     mutation, zero React re-renders during animation.
+ * Images use object-fit: contain so the full certificate is always visible.
  *
- * Scroll laser and cursor follower live in layout.tsx (global). No local laser here.
+ * HS monogram PNG is placed behind the stage as a subtle watermark.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -116,28 +112,31 @@ const CERTIFICATES: Certificate[] = [
   },
 ];
 
-const COUNT = CERTIFICATES.length;           // 9
-const ANGLE_STEP = 360 / COUNT;              // 40° per card
+const COUNT      = CERTIFICATES.length; // 9
+const ANGLE_STEP = 360 / COUNT;         // 40° between cards
+
+// X-axis tilt of the whole disc — creates the angled, floating appearance.
+// 22° reads naturally as the "45-degree" lean described in the brief once
+// perspective foreshortening is applied to the side cards.
+const RING_TILT_X = -22;
 
 /**
- * Ring geometry per breakpoint.
+ * Geometry per breakpoint.
  *
- * radius   — translateZ distance; determines how "spread" the ring is.
- *            For 9 cards the optimal radius so front card doesn't overlap
- *            neighbours: cardW / (2 * Math.tan(π/9)) ≈ cardW * 1.55
- *            Desktop: 300 * 1.55 ≈ 465  → use 460
- *            Tablet:  220 * 1.55 ≈ 341  → use 340
- *            Mobile:  150 * 1.55 ≈ 232  → use 230
+ * radius   — translateZ for each card.
+ *            Minimum to prevent front-card overlap with neighbours:
+ *            cardW / (2 × tan(π/9)) ≈ cardW × 1.555
+ *            + small extra so side cards clear the stage edges.
  *
- * perspective — should be ~2× diameter so depth is noticeable but not extreme.
- *
- * stageH   — visible viewport height for the carousel; cards travel ±radius
- *            on the Z axis but the vertical clip only needs cardH + margin.
+ * stageH   — the stage must accommodate the tilted disc's projected height:
+ *            at 22° tilt, the top/bottom extremes of the ring are at
+ *            ±radius × sin(22°) ≈ ±radius × 0.374 from centre, plus cardH/2.
+ *            Add generous padding so nothing clips.
  */
 const TIERS = {
-  desktop: { radius: 460, cardW: 300, cardH: 210, perspective: 1200, stageH: 440 },
-  tablet:  { radius: 340, cardW: 220, cardH: 154, perspective:  900, stageH: 340 },
-  mobile:  { radius: 230, cardW: 155, cardH: 108, perspective:  650, stageH: 260 },
+  desktop: { radius: 480, cardW: 320, cardH: 224, perspective: 1100, stageH: 520 },
+  tablet:  { radius: 350, cardW: 230, cardH: 161, perspective:  850, stageH: 400 },
+  mobile:  { radius: 240, cardW: 160, cardH: 112, perspective:  620, stageH: 300 },
 } as const;
 
 // ─── Preview modal ────────────────────────────────────────────────────────────
@@ -169,7 +168,11 @@ function CertPreview({ cert, onClose }: PreviewProps) {
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="cert-preview-panel">
-        <button className="cert-preview-close" onClick={onClose} aria-label="Close certificate preview">
+        <button
+          className="cert-preview-close"
+          onClick={onClose}
+          aria-label="Close certificate preview"
+        >
           <X size={20} aria-hidden="true" />
         </button>
         <div className="cert-preview-img-wrap">
@@ -200,7 +203,7 @@ export default function CertificatesSection() {
   const { radius, cardW, cardH, perspective, stageH } = TIERS[tier];
 
   const rotationRef      = useRef(0);
-  const ringRef          = useRef<HTMLDivElement>(null);
+  const ringRef          = useRef<HTMLDivElement>(null);  // the spinning inner ring
   const autoTweenRef     = useRef<gsap.core.Tween | null>(null);
   const momentumTweenRef = useRef<gsap.core.Tween | null>(null);
   const [preview, setPreview] = useState<Certificate | null>(null);
@@ -214,7 +217,7 @@ export default function CertificatesSection() {
     velocity: 0,
   });
 
-  // ── Direct DOM rotation ───────────────────────────────────────────────────
+  // ── Direct DOM rotation (no React re-render) ──────────────────────────────
   const applyRotation = useCallback((deg: number) => {
     rotationRef.current = deg;
     if (ringRef.current) {
@@ -225,11 +228,11 @@ export default function CertificatesSection() {
   // ── Auto-rotate ───────────────────────────────────────────────────────────
   const startAutoRotate = useCallback(() => {
     if (reduced) return;
-    if (autoTweenRef.current) autoTweenRef.current.kill();
+    autoTweenRef.current?.kill();
     const proxy = { v: rotationRef.current };
     autoTweenRef.current = gsap.to(proxy, {
       v: rotationRef.current - 36000,
-      duration: 36000 / 8,   // 8 deg/s — slow, cinematic
+      duration: 36000 / 8, // 8 deg/s
       ease: 'none',
       onUpdate: () => applyRotation(proxy.v),
     });
@@ -325,7 +328,11 @@ export default function CertificatesSection() {
   const touchRef = useRef({ startX: 0, startY: 0, dragging: false });
 
   const onTouchStart = useCallback((e: React.TouchEvent) => {
-    touchRef.current = { startX: e.touches[0].clientX, startY: e.touches[0].clientY, dragging: false };
+    touchRef.current = {
+      startX: e.touches[0].clientX,
+      startY: e.touches[0].clientY,
+      dragging: false,
+    };
   }, []);
 
   const onTouchMove = useCallback((e: React.TouchEvent) => {
@@ -370,18 +377,14 @@ export default function CertificatesSection() {
         className="cert-section"
         aria-label="Certificates showcase"
       >
-        {/* Heading lives inside the normal content column */}
+        {/* Heading in content column */}
         <div className="mx-auto max-w-7xl px-6 md:px-16">
           <SectionHeading title="ACHIEVEMENTS" />
-          <p className="cert-hint" aria-hidden="true">
-            Drag to rotate · Click to view
-          </p>
         </div>
 
         {/*
-          Stage is full-width relative to the section so the perspective
-          origin is always at viewport centre, independent of the padded column.
-          overflow:hidden clips cards that travel to the rear.
+          Stage is full-width so the perspective origin is at viewport centre.
+          The HS logo sits as a background watermark behind everything.
         */}
         <div
           className="cert-stage"
@@ -392,67 +395,91 @@ export default function CertificatesSection() {
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
           role="region"
-          aria-label="Certificate carousel — drag or use touch to rotate"
+          aria-label="Certificate carousel — drag or touch to rotate, click to preview"
         >
+          {/* HS monogram watermark — behind the 3D ring */}
+          <div className="cert-bg-logo" aria-hidden="true">
+            <Image
+              src="/assets/logo/hs-monogram.png"
+              alt=""
+              fill
+              className="cert-bg-logo-img"
+              sizes="80vw"
+              priority={false}
+            />
+          </div>
+
           {/* Perspective origin: dead centre of the stage */}
           <div
             className="cert-perspective"
             style={{ perspective: `${perspective}px`, perspectiveOrigin: '50% 50%' }}
           >
-            {/* Ring — the only element that rotates */}
+            {/*
+              Tilt wrapper — rotateX creates the angled-disc appearance.
+              This is static; only the inner ring spins.
+            */}
             <div
-              ref={ringRef}
-              className="cert-ring"
-              style={{ transformStyle: 'preserve-3d' }}
+              className="cert-tilt"
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${RING_TILT_X}deg)`,
+              }}
             >
-              {CERTIFICATES.map((cert, i) => {
-                const theta = i * ANGLE_STEP;
-                return (
-                  <div
-                    key={cert.id}
-                    className="cert-card"
-                    style={{
-                      width:      cardW,
-                      height:     cardH,
-                      marginLeft: -cardW / 2,
-                      marginTop:  -cardH / 2,
-                      transform:  `rotateY(${theta}deg) translateZ(${radius}px)`,
-                    }}
-                    onClick={() => openPreview(cert)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openPreview(cert); }}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`View certificate: ${cert.title} from ${cert.issuer}`}
-                  >
-                    {/* HUD corner brackets */}
-                    <span className="cert-corner cert-corner-tl" aria-hidden="true" />
-                    <span className="cert-corner cert-corner-tr" aria-hidden="true" />
-                    <span className="cert-corner cert-corner-bl" aria-hidden="true" />
-                    <span className="cert-corner cert-corner-br" aria-hidden="true" />
+              {/* Spinning ring — the only element whose Y rotation changes */}
+              <div
+                ref={ringRef}
+                className="cert-ring"
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                {CERTIFICATES.map((cert, i) => {
+                  const theta = i * ANGLE_STEP;
+                  return (
+                    <div
+                      key={cert.id}
+                      className="cert-card"
+                      style={{
+                        width:      cardW,
+                        height:     cardH,
+                        marginLeft: -cardW / 2,
+                        marginTop:  -cardH / 2,
+                        transform:  `rotateY(${theta}deg) translateZ(${radius}px)`,
+                      }}
+                      onClick={() => openPreview(cert)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openPreview(cert); }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`View certificate: ${cert.title} from ${cert.issuer}`}
+                    >
+                      {/* HUD corner brackets */}
+                      <span className="cert-corner cert-corner-tl" aria-hidden="true" />
+                      <span className="cert-corner cert-corner-tr" aria-hidden="true" />
+                      <span className="cert-corner cert-corner-bl" aria-hidden="true" />
+                      <span className="cert-corner cert-corner-br" aria-hidden="true" />
 
-                    <div className="cert-card-img-wrap">
-                      <Image
-                        src={cert.image}
-                        alt={cert.title}
-                        fill
-                        className="cert-card-img"
-                        sizes={`${cardW * 2}px`}
-                        loading="lazy"
-                      />
-                      <div className="cert-card-overlay" aria-hidden="true" />
-                    </div>
+                      {/* Certificate image — contain so full cert is visible */}
+                      <div className="cert-card-img-wrap">
+                        <Image
+                          src={cert.image}
+                          alt={cert.title}
+                          fill
+                          className="cert-card-img"
+                          sizes={`${cardW * 2}px`}
+                          loading="lazy"
+                        />
+                      </div>
 
-                    <div className="cert-card-footer">
-                      <p className="cert-card-issuer">{cert.issuer}</p>
-                      <p className="cert-card-title">{cert.title}</p>
+                      {/* Footer label */}
+                      <div className="cert-card-footer">
+                        <p className="cert-card-issuer">{cert.issuer}</p>
+                        <p className="cert-card-title">{cert.title}</p>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
-        {/* /stage */}
       </section>
 
       {preview && <CertPreview cert={preview} onClose={closePreview} />}
