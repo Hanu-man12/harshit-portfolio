@@ -310,34 +310,43 @@
   left: 0;
   width: 1px;
   height: 1px;
+  z-index: 1;
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
 .scroll-laser-sparks::before {
   content: '';
   position: absolute;
-  inset: -2px;
+  inset: -5px;
   border-radius: 50%;
-  background: #f56a76;
-  box-shadow: 0 0 5px 2px rgba(221, 26, 46, 0.48);
+  background: #ff4358;
+  box-shadow: 0 0 11px 5px rgba(221, 26, 46, 0.8);
   opacity: 0;
 }
 .scroll-laser-sparks i {
   position: absolute;
   top: 0;
   left: 0;
-  width: 2px;
-  height: 2px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: #ff9ba2;
-  box-shadow: 0 0 4px 1px rgba(225, 39, 58, 0.62);
+  background: #ff8791;
+  box-shadow: 0 0 6px 2px rgba(225, 39, 58, 0.84);
   opacity: 0;
 }
-.scroll-laser-sparks.is-emitting::before { animation: scroll-laser-flash 360ms ease-out both; }
-.scroll-laser-sparks.is-emitting i { animation: scroll-laser-particle 420ms ease-out both; }
+[data-theme="light"] .scroll-laser-sparks::before {
+  background: #a90e25;
+  box-shadow: 0 0 11px 5px rgba(169, 14, 37, 0.72);
+}
+[data-theme="light"] .scroll-laser-sparks i {
+  background: #c1121f;
+  box-shadow: 0 0 7px 2px rgba(193, 18, 31, 0.82);
+}
+.scroll-laser-sparks.is-emitting::before { animation: scroll-laser-flash 460ms ease-out both; }
+.scroll-laser-sparks.is-emitting i { animation: scroll-laser-particle 520ms ease-out both; }
 @keyframes scroll-laser-flash {
-  0% { opacity: 0.85; transform: scale(0.55); }
-  35% { opacity: 0.58; transform: scale(1.35); }
+  0% { opacity: 0.98; transform: scale(0.65); }
+  32% { opacity: 0.72; transform: scale(1.5); }
   100% { opacity: 0; transform: scale(0.2); }
 }
 @keyframes scroll-laser-particle {
@@ -575,6 +584,9 @@ body {
   -webkit-text-fill-color: transparent;
   animation: achievements-silver-sweep 5s ease-in-out infinite;
 }
+[data-theme="dark"] .cert-heading-white {
+  background-image: linear-gradient(105deg, #f0eeee 0%, #f0eeee 28%, #b8b7bc 39%, #f8f8fa 47%, #ffffff 52%, #ffffff 56%, #d1d0d4 64%, #f0eeee 76%, #f0eeee 100%);
+}
 .cert-heading-crimson {
   animation: achievements-crimson-shimmer 5s ease-in-out infinite;
 }
@@ -586,12 +598,12 @@ body {
   84% { background-position: 0 0; }
 }
 @keyframes achievements-crimson-shimmer {
-  0%, 72%, 100% { filter: brightness(1) drop-shadow(0 0 18px rgba(200,40,46,0.35)); }
-  84% { filter: brightness(1.14) drop-shadow(0 0 22px rgba(205,24,43,0.42)); }
+  0%, 72%, 100% { filter: brightness(1) drop-shadow(0 0 18px var(--accent-glow)); }
+  84% { filter: brightness(1.22) drop-shadow(0 0 28px var(--accent-glow)); }
 }
 @keyframes achievements-diamond-pulse {
   0%, 72%, 100% { box-shadow: 0 0 6px 2px var(--accent), 0 0 14px 4px rgba(220,57,70,0.5); }
-  84% { box-shadow: 0 0 9px 3px var(--accent), 0 0 20px 6px rgba(220,57,70,0.58); }
+  84% { box-shadow: 0 0 10px 3px var(--accent), 0 0 24px 7px rgba(220,57,70,0.62); }
 }
 
 /* ══════════════════════════════════════
@@ -814,15 +826,18 @@ body {
 }
 
 .cert-face-issuer {
-  font-family: var(--font-mono);
-  font-size: 0.48rem;
-  letter-spacing: 0.10em;
+  font-family: var(--font-display);
+  width: 100%;
+  align-self: center;
+  font-size: clamp(0.54rem, 0.78vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.035em;
   text-transform: uppercase;
   color: var(--accent);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.05;
   margin: 0;
 }
 
@@ -945,15 +960,14 @@ body {
 ══════════════════════════════════════ */
 @media (max-width: 1023px) {
   .cert-face-title  { font-size: 0.58rem; }
-  .cert-face-issuer { font-size: 0.44rem; }
+  .cert-face-issuer { font-size: 0.56rem; letter-spacing: -0.025em; }
 }
 @media (max-width: 767px) {
   .cert-section { padding-top: 4.5rem; }
   .cert-heading { letter-spacing: 0.035em; }
   .cert-heading-block { padding-bottom: 0.75rem; }
-  .cert-face-footer { padding: 4px 5px; gap: 1px; }
   .cert-face-title  { font-size: 0.52rem; }
-  .cert-face-issuer { font-size: 0.40rem; letter-spacing: 0.06em; }
+  .cert-face-issuer { font-size: 0.5rem; letter-spacing: -0.035em; line-height: 1; }
   .cert-preview-info  { padding: 0.75rem 1rem 1rem; }
   .cert-preview-title { font-size: 1.1rem; }
   .cert-bg-logo-img { width: 72% !important; height: 80% !important; }

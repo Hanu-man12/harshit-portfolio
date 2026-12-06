@@ -25,6 +25,7 @@ export default function ScrollProgressBar() {
   useEffect(() => {
     if (barRef.current) {
       barRef.current.style.transform = 'scaleX(0)';
+      barRef.current.style.opacity = '0';
     }
   }, [pathname]);
 
@@ -41,7 +42,10 @@ export default function ScrollProgressBar() {
       const scrolled = Math.max(doc.scrollTop, document.body.scrollTop);
       const total = doc.scrollHeight - doc.clientHeight;
       const pct = total > 0 ? scrolled / total : 0;
-      if (bar) bar.style.transform = `scaleX(${pct})`;
+      if (bar) {
+        bar.style.transform = `scaleX(${pct})`;
+        bar.style.opacity = pct > 0.001 ? '1' : '0';
+      }
       if (spark && pct !== previousPct) spark.style.left = `${pct * 100}%`;
 
       const now = performance.now();
@@ -93,22 +97,25 @@ export default function ScrollProgressBar() {
         ref={barRef}
         style={{
           position: 'absolute',
-          inset: 0,
-          transformOrigin: 'left center',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          transformOrigin: 'left top',
           transform: 'scaleX(0)',
-          background:
-            'linear-gradient(90deg, var(--accent) 0%, var(--accent) 85%, transparent 100%)',
-          boxShadow:
-            '0 0 8px 1px var(--accent), 0 0 18px 2px var(--accent-glow)',
+          opacity: 0,
+          background: 'var(--accent)',
+          boxShadow: '0 0 4px 1px var(--accent-glow)',
           willChange: 'transform',
         }}
       />
       {/* Small bursts are positioned from the same scroll progress as the laser. */}
       <div ref={sparkRef} className="scroll-laser-sparks" aria-hidden="true">
         {[
-          ['-9px', '-5px'], ['-5px', '-10px'], ['0px', '-12px'],
-          ['5px', '-9px'], ['9px', '-4px'], ['7px', '4px'],
-          ['2px', '9px'], ['-5px', '7px'], ['-10px', '2px'],
+          ['-12px', '-5px'], ['-9px', '-12px'], ['-4px', '-15px'],
+          ['3px', '-15px'], ['10px', '-11px'], ['14px', '-4px'],
+          ['15px', '5px'], ['9px', '12px'], ['2px', '15px'],
+          ['-6px', '13px'], ['-14px', '7px'], ['-15px', '-1px'],
         ].map(([x, y], index) => (
           <i key={index} style={{ '--spark-x': x, '--spark-y': y } as CSSProperties} />
         ))}
