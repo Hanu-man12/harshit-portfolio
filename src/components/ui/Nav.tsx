@@ -18,7 +18,7 @@ const NAV_LINKS = [
 
 // Visual clone of Button primary sm — avoids prop-type conflicts with the shared Button component
 const connectBtnClass =
-  'inline-flex items-center justify-center rounded-md font-medium transition-all focus-visible:outline-2 focus-visible:outline-[var(--accent)] px-3 py-1.5 text-sm bg-[var(--accent)] text-white hover:opacity-90';
+  'connect-btn inline-flex items-center justify-center rounded-md border border-[var(--accent)] font-medium focus-visible:outline-2 focus-visible:outline-[var(--accent)] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--accent)]';
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
@@ -155,7 +155,7 @@ export default function Nav() {
             onClick={(e) => handleNavClick(e, '/contact')}
             className={connectBtnClass}
           >
-            Let&apos;s Connect
+            <span className="connect-btn-label">Let&apos;s Connect</span>
           </a>
         </div>
 
@@ -210,7 +210,7 @@ export default function Nav() {
                 onClick={(e) => handleNavClick(e, '/contact')}
                 className={`mt-3 min-h-11 w-full ${connectBtnClass}`}
               >
-                Let&apos;s Connect
+                <span className="connect-btn-label">Let&apos;s Connect</span>
               </a>
             </div>
           </motion.nav>
@@ -223,6 +223,35 @@ export default function Nav() {
           transform: scaleX(1) !important;
           opacity: 0.7 !important;
         }
+        .connect-btn {
+          position: relative;
+          isolation: isolate;
+          overflow: hidden;
+          transition: color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+        }
+        .connect-btn::before {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          left: -12%;
+          right: -12%;
+          bottom: -220%;
+          height: 220%;
+          border-radius: 48% 52% 0 0 / 24% 30% 0 0;
+          background: var(--accent);
+          transition: bottom 520ms cubic-bezier(.22,.8,.25,1), border-radius 520ms ease;
+        }
+        .connect-btn:hover,
+        .connect-btn:focus-visible {
+          color: #fff;
+          box-shadow: 0 0 0 1px var(--accent), 0 0 18px var(--accent-glow);
+        }
+        .connect-btn:hover::before,
+        .connect-btn:focus-visible::before {
+          bottom: -92%;
+          border-radius: 38% 62% 0 0 / 16% 22% 0 0;
+        }
+        .connect-btn-label { position: relative; z-index: 1; }
         .nav-link--active .nav-underline {
           transform: scaleX(1) !important;
           height: 2px !important;
@@ -241,6 +270,11 @@ export default function Nav() {
         }
         [data-theme="dark"] .hs-sig-img {
           mix-blend-mode: screen;
+        }
+        [data-theme="light"] .footer-signature { filter: brightness(0) saturate(100%) invert(22%) sepia(90%) saturate(900%) hue-rotate(322deg) brightness(1.3); mix-blend-mode: multiply; }
+        [data-theme="dark"] .footer-signature { filter: brightness(0) saturate(100%) invert(22%) sepia(90%) saturate(900%) hue-rotate(322deg) brightness(1.3); mix-blend-mode: screen; }
+        @media (prefers-reduced-motion: reduce) {
+          .connect-btn, .connect-btn::before { transition: none; }
         }
         @media (max-width: 899px) {
           .hs-sig-img {

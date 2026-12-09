@@ -4,18 +4,16 @@
  * AchievementsSection — Cinematic Hackathon Positions
  *
  * Heading animation:
- *   GSAP timeline repeating every ~5 s.
+ *   GSAP timeline repeating every ~7 s.
  *   "HACKATHON" slides in from LEFT → RIGHT (starts at x: -120, ends at x: 0).
  *   "POSITIONS" slides in from RIGHT → LEFT (starts at x: 120, ends at x: 0).
  *   Both animate simultaneously to their natural positions.
  *
  * Scroll-driven stacked cards:
- *   Each card occupies a "scroll lane" of 100vh via a tall wrapper.
- *   Inside each lane, the card is position:sticky so it pins while the lane
- *   scrolls past. GSAP ScrollTrigger scrubs opacity + translateY + scale on
- *   the outgoing card as the next lane's scroll range begins.
- *   This produces the cinematic layered-depth effect without scroll hijacking.
- *   Mobile: same mechanic, card dimensions adapt, no horizontal overflow.
+ *   All card lanes are sticky siblings in one shared scroll region. Increasing
+ *   z-indexes let each arriving card stack above the previous cards. ScrollTrigger
+ *   only adds a restrained depth scale to cards behind the incoming card.
+ *   Mobile keeps the same natural-scroll stack with shorter cards and offsets.
  *
  * Libraries used:
  *   - GSAP (already installed ^3.15.1) + ScrollTrigger (bundled in GSAP package)
@@ -98,50 +96,28 @@ export default function AchievementsSection() {
     const pos  = posRef.current;
     if (!hack || !pos) return;
 
-    // Set initial hidden state
-    gsap.set([hack, pos], { opacity: 0 });
-    gsap.set(hack, { x: -100 });
-    gsap.set(pos,  { x:  100 });
-
-    function runEntrance() {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          // Schedule the next entrance after a pause
-          gsap.delayedCall(3.2, runEntrance);
+    const timeline = gsap.timeline({ repeat: -1 });
+    headingTlRef.current = timeline;
+    timeline
+      .fromTo(
+        [hack, pos],
+        { x: (i) => (i === 0 ? -100 : 100), opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.72, ease: 'power3.out', stagger: 0 },
+      )
+      .to([hack, pos], { opacity: 1, duration: 5.78, ease: 'none' })
+      .to(
+        [hack, pos],
+        {
+          x: (i) => (i === 0 ? -60 : 60),
+          opacity: 0,
+          duration: 0.5,
+          ease: 'power2.in',
         },
-      });
-      headingTlRef.current = tl;
-
-      tl.to([hack, pos], {
-        x: 0,
-        opacity: 1,
-        duration: 0.72,
-        ease: 'power3.out',
-        stagger: 0,
-      })
-      // Hold visible for ~2.4 s, then fade out gently
-      .to([hack, pos], {
-        opacity: 0.88,
-        duration: 2.4,
-        ease: 'none',
-      })
-      .to([hack, pos], {
-        x: (i) => (i === 0 ? -60 : 60),
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power2.in',
-      })
-      // Reset position for next cycle
-      .set(hack, { x: -100 })
-      .set(pos,  { x:  100 });
-    }
-
-    // Small delay so layout is settled before first run
-    const initDelay = gsap.delayedCall(0.3, runEntrance);
+      );
 
     return () => {
-      initDelay.kill();
-      headingTlRef.current?.kill();
+      timeline.kill();
+      headingTlRef.current = null;
       gsap.killTweensOf([hack, pos]);
     };
   }, [reduced]);
@@ -156,7 +132,8 @@ export default function AchievementsSection() {
       const cardEl = cardRefs.current[i];
       if (!cardEl) return;
 
-      // The inner card div (first child of the sticky wrapper)
+      // The card itself stays visible and sticky; only earlier cards receive
+      // a small depth treatment as the next card moves up over them.
       const inner = cardEl.querySelector<HTMLElement>('.hack-card-inner');
       if (!inner) return;
 
@@ -169,44 +146,23 @@ export default function AchievementsSection() {
         if (nextLane) {
           const st = ScrollTrigger.create({
             trigger: nextLane,
-            start: 'top 85%',
-            end: 'top 20%',
+            start: 'top 82%',
+            end: 'top 14%',
             scrub: 0.6,
             onUpdate: (self) => {
               const p = self.progress;
               gsap.set(inner, {
-                scale:   1 - p * 0.06,
-                opacity: 1 - p * 0.35,
-                y:       -p * 28,
-                filter:  `blur(${p * 1.5}px)`,
+                scale:   1 - p * 0.04,
+                opacity: 1 - p * 0.22,
+                y:       -p * 18,
+                filter:  `blur(${p * 0.8}px)`,
               });
             },
-            onLeaveBack: () => {
-              gsap.to(inner, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.3 });
-            },
+            onLeaveBack: () => gsap.set(inner, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)' }),
           });
           triggers.push(st);
         }
       }
-
-      // Entrance animation: card slides up from below as its lane enters viewport
-      const st2 = ScrollTrigger.create({
-        trigger: cardEl,
-        start: 'top 90%',
-        end: 'top 30%',
-        scrub: false,
-        once: false,
-        onEnter: () => {
-          gsap.fromTo(inner,
-            { y: 60, opacity: 0 },
-            { y: 0,  opacity: 1, duration: 0.65, ease: 'power3.out' }
-          );
-        },
-        onLeaveBack: () => {
-          gsap.to(inner, { y: 60, opacity: 0, duration: 0.3 });
-        },
-      });
-      triggers.push(st2);
     });
 
     return () => {
@@ -239,6 +195,7 @@ export default function AchievementsSection() {
             key={card.id}
             ref={el => { cardRefs.current[i] = el; }}
             className="hack-lane"
+            style={{ zIndex: i + 1 }}
           >
             {/* Sticky card — pins while the lane scrolls */}
             <div className="hack-card-sticky">
@@ -255,7 +212,7 @@ export default function AchievementsSection() {
                     alt={card.title}
                     fill
                     className="hack-card-img"
-                    sizes="(max-width: 768px) 100vw, 56vw"
+                    sizes="(max-width: 768px) calc(100vw - 2rem), 90vw"
                     loading={i === 0 ? 'eager' : 'lazy'}
                   />
                   {/* Gradient overlay for text legibility */}

@@ -1,6 +1,6 @@
 'use client';
 
-import { profile } from '@/data/profile';
+import Image from 'next/image';
 
 export default function Footer() {
   return (
@@ -21,7 +21,15 @@ export default function Footer() {
           </div>
           <div className="text-center text-sm text-[var(--text-muted)] md:shrink-0 md:text-right">
             <p>Built with Next.js, Tailwind, Motion, GSAP</p>
-            <p className="mt-1">&copy; 2025 Harshit Shaw</p>
+            <Image
+              src="/assets/signature/harshit-signature.png"
+              alt="Harshit Shaw signature"
+              width={120}
+              height={60}
+              className="footer-signature mx-auto mt-2"
+              style={{ width: 120, height: 'auto', display: 'block' }}
+              unoptimized
+            />
           </div>
         </div>
       </div>
