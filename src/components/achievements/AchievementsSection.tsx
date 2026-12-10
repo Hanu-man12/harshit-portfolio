@@ -9,15 +9,11 @@
  *   "POSITIONS" slides in from RIGHT → LEFT (starts at x: 120, ends at x: 0).
  *   Both animate simultaneously to their natural positions.
  *
- * Scroll-driven stacked cards:
- *   All card lanes are sticky siblings in one shared scroll region. Increasing
- *   z-indexes let each arriving card stack above the previous cards. ScrollTrigger
- *   only adds a restrained depth scale to cards behind the incoming card.
- *   Mobile keeps the same natural-scroll stack with shorter cards and offsets.
+ * Card layout:
+ *   Cards follow normal document flow with a clear 32px gap between them.
+ *   The heading keeps its seven-second GSAP entrance cycle.
  *
- * Libraries used:
- *   - GSAP (already installed ^3.15.1) + ScrollTrigger (bundled in GSAP package)
- *   - No new packages installed.
+ * GSAP (already installed) powers the heading animation; no new packages are used.
  */
 
 import { useEffect, useRef } from 'react';
@@ -84,7 +80,6 @@ export default function AchievementsSection() {
   const hackRef      = useRef<HTMLSpanElement>(null);
   const posRef       = useRef<HTMLSpanElement>(null);
   const headingRef   = useRef<HTMLDivElement>(null);
-  // One ref per card wrapper (the sticky container)
   const cardRefs     = useRef<(HTMLDivElement | null)[]>([]);
   // Timeline ref for cleanup
   const headingTlRef = useRef<gsap.core.Timeline | null>(null);
@@ -122,52 +117,37 @@ export default function AchievementsSection() {
     };
   }, [reduced]);
 
-  // ── Scroll-driven stacked cards ────────────────────────────────────────────
+  // Keep the original scroll-linked card transition while cards remain in normal
+  // document flow with their existing 32px gap.
   useEffect(() => {
     if (reduced) return;
 
     const triggers: ScrollTrigger[] = [];
 
     CARDS.forEach((_, i) => {
-      const cardEl = cardRefs.current[i];
-      if (!cardEl) return;
+      const inner = cardRefs.current[i]?.querySelector<HTMLElement>('.hack-card-inner');
+      const nextLane = cardRefs.current[i + 1];
+      if (!inner || !nextLane) return;
 
-      // The card itself stays visible and sticky; only earlier cards receive
-      // a small depth treatment as the next card moves up over them.
-      const inner = cardEl.querySelector<HTMLElement>('.hack-card-inner');
-      if (!inner) return;
-
-      // Outgoing animation: as THIS card's scroll lane exits (next card entering),
-      // shrink and fade it backwards.
-      // We trigger on the NEXT lane's start so the transition feels simultaneous
-      // with the next card's entrance.
-      if (i < CARDS.length - 1) {
-        const nextLane = cardRefs.current[i + 1];
-        if (nextLane) {
-          const st = ScrollTrigger.create({
-            trigger: nextLane,
-            start: 'top 82%',
-            end: 'top 14%',
-            scrub: 0.6,
-            onUpdate: (self) => {
-              const p = self.progress;
-              gsap.set(inner, {
-                scale:   1 - p * 0.04,
-                opacity: 1 - p * 0.22,
-                y:       -p * 18,
-                filter:  `blur(${p * 0.8}px)`,
-              });
-            },
-            onLeaveBack: () => gsap.set(inner, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)' }),
+      triggers.push(ScrollTrigger.create({
+        trigger: nextLane,
+        start: 'top 82%',
+        end: 'top 14%',
+        scrub: 0.6,
+        onUpdate: (self) => {
+          const progress = self.progress;
+          gsap.set(inner, {
+            scale: 1 - progress * 0.04,
+            opacity: 1 - progress * 0.22,
+            y: -progress * 18,
+            filter: `blur(${progress * 0.8}px)`,
           });
-          triggers.push(st);
-        }
-      }
+        },
+        onLeaveBack: () => gsap.set(inner, { scale: 1, opacity: 1, y: 0, filter: 'blur(0px)' }),
+      }));
     });
 
-    return () => {
-      triggers.forEach(t => t.kill());
-    };
+    return () => triggers.forEach((trigger) => trigger.kill());
   }, [reduced]);
 
   return (
@@ -184,20 +164,21 @@ export default function AchievementsSection() {
           {' '}
           <span ref={posRef}  className="hack-word hack-word-right">POSITIONS</span>
         </h2>
-        {/* Thin accent line under heading */}
-        <div className="hack-heading-line" aria-hidden="true" />
+        {/* Crimson divider with a centered diamond, matching Achievements */}
+        <div className="hack-heading-line" aria-hidden="true">
+          <span className="hack-heading-diamond" />
+        </div>
       </div>
 
-      {/* ── Stacked card lanes ── */}
+      {/* ── Cards with clear separation ── */}
       <div className="hack-lanes">
         {CARDS.map((card, i) => (
           <div
             key={card.id}
             ref={el => { cardRefs.current[i] = el; }}
             className="hack-lane"
-            style={{ zIndex: i + 1 }}
           >
-            {/* Sticky card — pins while the lane scrolls */}
+            {/* Card */}
             <div className="hack-card-sticky">
               <div className="hack-card-inner">
                 {/* Card number */}

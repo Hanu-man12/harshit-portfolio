@@ -986,7 +986,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cert-heading-white,
   .cert-heading-crimson,
-  .cert-divider-diamond { animation: none; }
+  .cert-divider-diamond,
+  .hack-heading-diamond { animation: none; }
   .cert-preview-overlay,
   .cert-preview-panel { animation: none; }
 }
@@ -1055,11 +1056,40 @@ body {
 
 /* Thin crimson accent line */
 .hack-heading-line {
-  width: clamp(80px, 14vw, 180px);
-  height: 2px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 36rem;
   margin: 0 auto;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  box-shadow: 0 0 8px 1px var(--accent-glow);
+}
+.hack-heading-line::before,
+.hack-heading-line::after {
+  content: '';
+  flex: 1;
+  max-width: 14rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(220,57,70,0.7), transparent);
+}
+.hack-heading-diamond {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  margin: 0 12px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: var(--accent);
+  box-shadow: 0 0 8px 3px var(--accent), 0 0 18px 5px rgba(220,57,70,0.62);
+  animation: achievements-diamond-pulse 5s ease-in-out infinite;
+}
+[data-theme="light"] .hack-heading-line::before,
+[data-theme="light"] .hack-heading-line::after {
+  background: linear-gradient(90deg, transparent, rgba(145,15,31,0.72), transparent);
+}
+[data-theme="light"] .hack-heading-diamond {
+  background: #a30d22;
+  box-shadow: 0 0 5px 1px rgba(163,13,34,0.55), 0 0 12px 3px rgba(163,13,34,0.22);
 }
 
 /* ── Lanes container ── */
@@ -1069,22 +1099,20 @@ body {
   max-width: 1360px;
   margin: 0 auto;
   padding: 0 clamp(1.25rem, 3.5vw, 3rem);
-}
-.hack-lanes::after {
-  content: '';
-  display: block;
-  height: 12vh;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
 }
 
-/* ── Sticky siblings share one stacking region ── */
+/* ── Sticky card stack; the 32px flow gap remains between lanes ── */
 .hack-lane {
   position: sticky;
-  top: clamp(88px, 11vh, 112px);
+  top: clamp(68px, 8vh, 88px);
   padding: 0;
 }
-.hack-lane:nth-child(2) { top: calc(clamp(88px, 11vh, 112px) + 48px); }
-.hack-lane:nth-child(3) { top: calc(clamp(88px, 11vh, 112px) + 96px); }
-.hack-lane:nth-child(4) { top: calc(clamp(88px, 11vh, 112px) + 144px); }
+.hack-lane:nth-child(2) { top: calc(clamp(68px, 8vh, 88px) + 20px); }
+.hack-lane:nth-child(3) { top: calc(clamp(68px, 8vh, 88px) + 40px); }
+.hack-lane:nth-child(4) { top: calc(clamp(68px, 8vh, 88px) + 60px); }
 
 /* The lane itself sticks; this inner wrapper must not create a second sticky range. */
 .hack-card-sticky {
@@ -1256,10 +1284,10 @@ body {
 /* ── Responsive ── */
 @media (max-width: 1023px) {
   .hack-lanes { padding-inline: 1.5rem; }
-  .hack-lane  { top: 88px; }
-  .hack-lane:nth-child(2) { top: 136px; }
-  .hack-lane:nth-child(3) { top: 184px; }
-  .hack-lane:nth-child(4) { top: 232px; }
+  .hack-lane { top: 72px; }
+  .hack-lane:nth-child(2) { top: 92px; }
+  .hack-lane:nth-child(3) { top: 112px; }
+  .hack-lane:nth-child(4) { top: 132px; }
   .hack-card-inner { grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr); }
   .hack-card-inner { min-height: 555px; }
   .hack-card-img-wrap { min-height: 555px; }
@@ -1271,13 +1299,10 @@ body {
   .hack-section { padding: 2.5rem 0 4rem; }
   .hack-heading-wrap { padding-bottom: 2.5rem; }
   .hack-lanes { padding: 0 1rem; }
-  .hack-lanes::after { height: 12vh; }
-  .hack-lane {
-    top: 72px;
-  }
-  .hack-lane:nth-child(2) { top: 112px; }
-  .hack-lane:nth-child(3) { top: 152px; }
-  .hack-lane:nth-child(4) { top: 192px; }
+  .hack-lane { top: 64px; }
+  .hack-lane:nth-child(2) { top: 84px; }
+  .hack-lane:nth-child(3) { top: 104px; }
+  .hack-lane:nth-child(4) { top: 124px; }
   .hack-card-inner { grid-template-columns: minmax(0, 1fr); min-height: 705px; border-radius: 20px; }
   .hack-card-img-wrap { min-height: 0; aspect-ratio: 16 / 9; }
   .hack-card-content { padding: 1rem 1.1rem 1.25rem; gap: 0.5rem; }
@@ -1286,10 +1311,6 @@ body {
 }
 
 @media (max-width: 480px) {
-  .hack-lane { top: 64px; }
-  .hack-lane:nth-child(2) { top: 104px; }
-  .hack-lane:nth-child(3) { top: 144px; }
-  .hack-lane:nth-child(4) { top: 184px; }
   .hack-card-inner { border-radius: 18px; }
   .hack-card-title { font-size: 1rem; }
   .hack-card-num { font-size: 2rem; }
