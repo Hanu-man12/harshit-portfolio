@@ -3,17 +3,20 @@
 /**
  * Open Source page — /open-source
  *
- * Changes from original:
- *  1. Back button removed.
- *  2. Heading replaced with the same silver/crimson two-span treatment as
- *     the Achievements heading (cert-heading-white / cert-heading-crimson).
- *     Font family, size, weight and letter-spacing are identical.
- *     A GSAP fade-up runs once on mount.
- *  3. Each contribution card gets a continuous vertical float via CSS
- *     animation (os-float-N classes) with staggered delays.
+ * Animations (all GSAP, no new libraries):
  *
- * Scope: all new classes are prefixed `os-` so they cannot bleed into
- * other pages or components.
+ *  Heading (repeating ~6 s cycle):
+ *    fade-up in (0.8 s) → hold (3.6 s) → fade-out down (0.5 s) → reset → repeat
+ *    Uses gsap.delayedCall to schedule the next cycle cleanly — no flicker.
+ *
+ *  Subtitle word-by-word reveal (repeating ~7 s cycle, independent):
+ *    Each word staggered 0.08 s apart, translateY -14→0 + opacity 0→1.
+ *    After all words settle: hold 4 s → fade all words out → restart.
+ *
+ *  Cards: CSS float animation (os-float keyframes) with staggered delays.
+ *
+ * All classes prefixed `os-` — no bleed into other pages.
+ * Back button: removed (was already removed in previous commit).
  */
 
 import { useEffect, useRef } from 'react';
@@ -21,6 +24,9 @@ import { ExternalLink } from 'lucide-react';
 import { pullRequests } from '@/data/openSource';
 import gsap from 'gsap';
 import { useReducedMotion } from '@/lib/useReducedMotion';
+
+// ─── Subtitle text — split into words for per-word animation ─────────────────
+const SUBTITLE_WORDS = 'CONTRIBUTIONS ACROSS THE OPEN SOURCE LANDSCAPE'.split(' ');
 
 function StatusBadge({ status }: { status: string }) {
   if (status === 'merged') {
@@ -38,23 +44,99 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function OpenSourcePage() {
-  const visible     = pullRequests.filter(pr => pr.visible);
-  const headingRef  = useRef<HTMLHeadingElement>(null);
-  const reduced     = useReducedMotion();
+  const visible       = pullRequests.filter(pr => pr.visible);
+  const headingRef    = useRef<HTMLHeadingElement>(null);
+  const wordRefs      = useRef<(HTMLSpanElement | null)[]>([]);
+  const reduced       = useReducedMotion();
 
-  // Fade-up reveal on mount — runs once
+  // ── Heading: repeating ~6s fade-up cycle ──────────────────────────────────
   useEffect(() => {
     const el = headingRef.current;
-    if (!el || reduced) {
-      if (el) gsap.set(el, { opacity: 1, y: 0 });
+    if (!el) return;
+
+    if (reduced) {
+      gsap.set(el, { opacity: 1, y: 0 });
       return;
     }
 
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 48 },
-      { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.15 }
-    );
+    // Keep a reference to the scheduled next-cycle call so we can cancel it
+    let nextCall: gsap.core.Tween | null = null;
+
+    function runCycle() {
+      if (!el) return;
+      // Reset to start position (invisible, below)
+      gsap.set(el, { opacity: 0, y: 44 });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // Schedule next cycle so total period ≈ 6 s
+          // in-duration(0.8) + hold(3.6) + out-duration(0.5) + gap(1.1) ≈ 6 s
+          nextCall = gsap.delayedCall(1.1, runCycle) as unknown as gsap.core.Tween;
+        },
+      });
+
+      tl.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' })
+        .to(el, { opacity: 1, duration: 3.6, ease: 'none' })
+        .to(el, { opacity: 0, y: -20, duration: 0.5, ease: 'power2.in' });
+    }
+
+    // First run after a short mount delay
+    const init = gsap.delayedCall(0.2, runCycle) as unknown as gsap.core.Tween;
+
+    return () => {
+      init.kill();
+      nextCall?.kill();
+      gsap.killTweensOf(el);
+      gsap.set(el, { clearProps: 'all' });
+    };
+  }, [reduced]);
+
+  // ── Subtitle: repeating ~7s word-by-word reveal ────────────────────────────
+  useEffect(() => {
+    const words = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
+    if (!words.length) return;
+
+    if (reduced) {
+      gsap.set(words, { opacity: 1, y: 0 });
+      return;
+    }
+
+    let nextCall: gsap.core.Tween | null = null;
+
+    function runCycle() {
+      // Reset all words
+      gsap.set(words, { opacity: 0, y: 14 });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // Stagger-in duration ≈ words.length × 0.08 + 0.3 ≈ 0.78 s
+          // hold 4 s + fade-out 0.4 s + gap 1.72 s ≈ 7 s total
+          nextCall = gsap.delayedCall(1.72, runCycle) as unknown as gsap.core.Tween;
+        },
+      });
+
+      // Stagger each word up + fade in
+      tl.to(words, {
+        opacity: 1,
+        y: 0,
+        duration: 0.3,
+        ease: 'power2.out',
+        stagger: 0.08,
+      })
+      // Hold all visible
+      .to(words, { opacity: 1, duration: 4, ease: 'none' })
+      // Fade all out together
+      .to(words, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.in', stagger: 0 });
+    }
+
+    // Start slightly after heading so they don't feel synchronised
+    const init = gsap.delayedCall(0.5, runCycle) as unknown as gsap.core.Tween;
+
+    return () => {
+      init.kill();
+      nextCall?.kill();
+      gsap.killTweensOf(words);
+    };
   }, [reduced]);
 
   return (
@@ -66,15 +148,26 @@ export default function OpenSourcePage() {
           ref={headingRef}
           className="os-heading"
           aria-label="Open Source"
-          style={{ opacity: 0 }} // GSAP animates this; prevents flash
+          style={{ opacity: 0 }}
         >
           <span className="cert-heading-white">OPEN&nbsp;</span>
           <span className="cert-heading-crimson">SOURCE</span>
         </h1>
 
-        {/* Subtitle */}
-        <p className="os-subtitle">
-          Contributions to PostgreSQL ecosystem tools
+        {/* ── Subtitle — rendered word-by-word for GSAP stagger ── */}
+        <p className="os-subtitle" aria-label="Contributions across the open source landscape">
+          {SUBTITLE_WORDS.map((word, i) => (
+            <span
+              key={i}
+              ref={el => { wordRefs.current[i] = el; }}
+              className="os-subtitle-word"
+              style={{ opacity: 0 }}
+              aria-hidden="true"
+            >
+              {word}
+              {i < SUBTITLE_WORDS.length - 1 ? '\u00A0' : ''}
+            </span>
+          ))}
         </p>
 
         {/* ── Cards ── */}
