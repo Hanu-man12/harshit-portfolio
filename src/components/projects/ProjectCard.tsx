@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 
 function GithubIcon({ size = 18 }: { size?: number }) {
@@ -18,14 +17,12 @@ interface Project {
 }
 
 export default function ProjectCard({ project }: { project: Project }) {
+  // Only show links row if there is at least one external link
+  const hasLinks = project.github || project.live;
+
   return (
-    /*
-     * proj-card: full-width horizontal card.
-     * Layout: image on the left (fixed width), content on the right.
-     * On mobile the image stacks above the content.
-     */
     <div className="proj-card">
-      {/* Image — landscape orientation, fixed width on desktop */}
+      {/* Image — landscape, fixed width on desktop */}
       <div className="proj-card-img-wrap">
         <Image
           src={project.image}
@@ -48,36 +45,35 @@ export default function ProjectCard({ project }: { project: Project }) {
           ))}
         </div>
 
-        <div className="proj-card-links">
-          <Link
-            href={`/projects/${project.slug}`}
-            className="proj-card-link-primary"
-          >
-            View details <span aria-hidden="true">&rarr;</span>
-          </Link>
-          {project.github && (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} GitHub`}
-              className="proj-card-link-icon"
-            >
-              <GithubIcon size={18} />
-            </a>
-          )}
-          {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} live site`}
-              className="proj-card-link-icon"
-            >
-              <ExternalLink size={18} />
-            </a>
-          )}
-        </div>
+        {/* External links only — View Details removed */}
+        {hasLinks && (
+          <div className="proj-card-links">
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} on GitHub`}
+                className="proj-card-link-icon"
+              >
+                <GithubIcon size={18} />
+                <span className="proj-card-link-label">GitHub</span>
+              </a>
+            )}
+            {project.live && (
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} live site`}
+                className="proj-card-link-icon"
+              >
+                <ExternalLink size={18} />
+                <span className="proj-card-link-label">Live</span>
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

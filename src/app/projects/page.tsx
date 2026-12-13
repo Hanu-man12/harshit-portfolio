@@ -3,16 +3,14 @@
 /**
  * Projects page — /projects
  *
- * Changes from original:
- *  1. Back button removed.
- *  2. ALL PROJECTS heading uses the same silver/crimson two-span treatment
- *     as Achievements + Open Source (cert-heading-white / cert-heading-crimson).
- *     A GSAP mask-reveal + fade-up runs on mount, then a ~6–7 s shimmer cycle.
- *  3. Cards are full-width single-column horizontal rectangles.
- *     GSAP ScrollTrigger drives a staggered slide-up reveal (once).
- *  4. Hover: crimson glow + lift via proj-card CSS class.
+ * Heading:  Repeating mask-reveal + fade-up cycle every ~5-6 s.
+ * Divider:  Achievements-style thin line + glowing diamond below heading.
+ * Cards:    Bidirectional GSAP ScrollTrigger — slide up on scroll down,
+ *           slide back down on scroll up (scrub + toggleActions).
+ * Hover:    Crimson glow + lift via CSS.
+ * Images:   .png assets from public/images/projects/.
  *
- * All new classes prefixed `proj-` — no bleed into other pages.
+ * All classes prefixed `proj-` — zero bleed into other pages.
  */
 
 import { useEffect, useRef } from 'react';
@@ -26,12 +24,12 @@ import { useReducedMotion } from '@/lib/useReducedMotion';
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ProjectsPage() {
-  const visible      = projects.filter(p => p.visible);
-  const headingRef   = useRef<HTMLHeadingElement>(null);
-  const cardsRef     = useRef<(HTMLDivElement | null)[]>([]);
-  const reduced      = useReducedMotion();
+  const visible    = projects.filter(p => p.visible);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const cardsRef   = useRef<(HTMLDivElement | null)[]>([]);
+  const reduced    = useReducedMotion();
 
-  // ── Heading: mask-reveal fade-up, then shimmer cycle every ~6–7 s ─────────
+  // ── Heading: repeating ~5-6 s mask-reveal cycle ───────────────────────────
   useEffect(() => {
     const el = headingRef.current;
     if (!el) return;
@@ -41,50 +39,57 @@ export default function ProjectsPage() {
       return;
     }
 
-    // Set hidden start state client-side only (inside useEffect = no SSR mismatch)
-    gsap.set(el, { opacity: 0, y: 36, clipPath: 'inset(100% 0% 0% 0%)' });
+    let nextCall: gsap.core.Tween | null = null;
 
-    let shimmerTimer: gsap.core.Tween | null = null;
+    function runCycle() {
+      if (!el) return;
+      // Instant reset to hidden state
+      gsap.set(el, { opacity: 0, y: 36, clipPath: 'inset(100% 0% 0% 0%)' });
 
-    function scheduleShimmer() {
-      shimmerTimer = gsap.delayedCall(5.5, () => {
-        // Crimson-white shimmer: flash via filter brightness
-        gsap.to(el, {
-          filter: 'brightness(1.18) drop-shadow(0 0 22px rgba(220,57,70,0.45))',
-          duration: 0.35,
-          ease: 'power2.in',
-          onComplete: () => {
-            gsap.to(el, {
-              filter: 'brightness(1) drop-shadow(0 0 0px transparent)',
-              duration: 0.55,
-              ease: 'power2.out',
-              onComplete: scheduleShimmer,
-            });
-          },
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // gap before next cycle: total ≈ 1.0 + 2.8 + 0.5 + 1.7 ≈ 6 s
+          nextCall = gsap.delayedCall(1.7, runCycle) as unknown as gsap.core.Tween;
+        },
+      });
+
+      tl
+        // Mask-reveal + fade-up
+        .to(el, {
+          opacity: 1, y: 0,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.0, ease: 'power3.out',
+        })
+        // Hold + shimmer pulse
+        .to(el, {
+          filter: 'brightness(1.16) drop-shadow(0 0 20px rgba(220,57,70,0.42))',
+          duration: 0.3, ease: 'power2.in', delay: 1.4,
+        })
+        .to(el, {
+          filter: 'brightness(1) drop-shadow(0 0 0px transparent)',
+          duration: 0.5, ease: 'power2.out',
+        })
+        // Fade out upward
+        .to(el, {
+          opacity: 0, y: -24,
+          clipPath: 'inset(0% 0% 100% 0%)',
+          duration: 0.5, ease: 'power2.in', delay: 0.3,
         });
-      }) as unknown as gsap.core.Tween;
     }
 
-    // Mask-reveal: clip from 100%→0%, translate up, fade in
-    gsap.to(el, {
-      opacity: 1,
-      y: 0,
-      clipPath: 'inset(0% 0% 0% 0%)',
-      duration: 1.0,
-      ease: 'power3.out',
-      delay: 0.2,
-      onComplete: scheduleShimmer,
-    });
+    const init = gsap.delayedCall(0.2, runCycle) as unknown as gsap.core.Tween;
 
     return () => {
-      shimmerTimer?.kill();
+      init.kill();
+      nextCall?.kill();
       gsap.killTweensOf(el);
     };
   }, [reduced]);
 
-  // ── Cards: staggered scroll-triggered slide-up (once per card) ────────────
+  // ── Cards: bidirectional scroll-driven reveal ─────────────────────────────
   useEffect(() => {
     const triggers: ScrollTrigger[] = [];
+
     if (reduced) {
       cardsRef.current.forEach(el => {
         if (el) gsap.set(el, { opacity: 1, y: 0 });
@@ -92,24 +97,24 @@ export default function ProjectsPage() {
       return;
     }
 
-    cardsRef.current.forEach((el, i) => {
+    cardsRef.current.forEach((el) => {
       if (!el) return;
-      gsap.set(el, { opacity: 0, y: 50 });
+
+      // Initial hidden state set client-side
+      gsap.set(el, { opacity: 0, y: 55 });
 
       const st = ScrollTrigger.create({
         trigger: el,
-        start: 'top 88%',
-        once: true,
-        onEnter: () => {
-          gsap.to(el, {
-            opacity: 1,
-            y: 0,
-            duration: 0.65,
-            delay: i * 0.1,
-            ease: 'power3.out',
-          });
-        },
+        start: 'top 90%',
+        end: 'top 30%',
+        // 'play reverse play reverse' — plays forward on enter, reverses on leave-back
+        toggleActions: 'play reverse play reverse',
+        onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }),
+        onLeave: () => { /* fully visible — no action needed */ },
+        onEnterBack: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }),
+        onLeaveBack: () => gsap.to(el, { opacity: 0, y: 55, duration: 0.45, ease: 'power2.in' }),
       });
+
       triggers.push(st);
     });
 
@@ -130,6 +135,13 @@ export default function ProjectsPage() {
           <span className="cert-heading-white">ALL&nbsp;</span>
           <span className="cert-heading-crimson">PROJECTS</span>
         </h1>
+
+        {/* ── Achievements-style divider + diamond ── */}
+        <div className="proj-divider-row" aria-hidden="true">
+          <div className="cert-divider-line" />
+          <div className="cert-divider-diamond" />
+          <div className="cert-divider-line" />
+        </div>
 
         {/* ── Cards ── */}
         <div className="proj-cards">
