@@ -193,43 +193,43 @@ export default function CertificatesSection() {
   const dragRef = useRef({ active: false, startX: 0, startAngle: 0, lastX: 0, lastTime: 0, velocity: 0 });
   const draggedRef = useRef(false);
 
-  // ── ACHIEVEMENTS heading: split-direction reveal (~5-6 s cycle) ──────────
-  // "ACHIEVE" slides in from left → right; "MENTS" slides in from right → left.
-  const achLeftRef  = useRef<HTMLSpanElement>(null);
-  const achRightRef = useRef<HTMLSpanElement>(null);
+  // ── ACHIEVEMENTS heading: mask wipe left→right, repeating ~5-6 s ─────────
+  const achHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const left  = achLeftRef.current;
-    const right = achRightRef.current;
-    if (!left || !right || reduced) {
-      if (left)  gsap.set(left,  { opacity: 1, x: 0 });
-      if (right) gsap.set(right, { opacity: 1, x: 0 });
+    const el = achHeadingRef.current;
+    if (!el) return;
+
+    if (reduced) {
+      gsap.set(el, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 });
       return;
     }
 
     let nextCall: gsap.core.Tween | null = null;
 
     function runCycle() {
-      // Reset both spans to their starting positions
-      gsap.set(left!,  { opacity: 0, x: -80 });
-      gsap.set(right!, { opacity: 0, x:  80 });
+      // Reset: fully hidden by clip from the right edge
+      gsap.set(el!, { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0.6 });
 
       const tl = gsap.timeline({
         onComplete: () => {
-          // in(0.7) + hold(3.5) + out(0.5) + gap(1.0) ≈ 5.7 s
-          nextCall = gsap.delayedCall(1.0, runCycle) as unknown as gsap.core.Tween;
+          // reveal(1.1) + hold(3.3) + fade-out(0.5) + gap(0.9) ≈ 5.8 s
+          nextCall = gsap.delayedCall(0.9, runCycle) as unknown as gsap.core.Tween;
         },
       });
 
-      // Both slide simultaneously to their natural positions
-      tl.to([left!, right!], {
-        x: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0,
-      })
-      // Hold
-      .to([left!, right!], { opacity: 1, duration: 3.5, ease: 'none' })
-      // Slide back out
-      .to(left!,  { x: -60, opacity: 0, duration: 0.5, ease: 'power2.in' }, '<')
-      .to(right!, { x:  60, opacity: 0, duration: 0.5, ease: 'power2.in' }, '<');
+      tl
+        // Wipe left → right + subtle opacity lift
+        .to(el!, {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          opacity: 1,
+          duration: 1.1,
+          ease: 'power2.inOut',
+        })
+        // Hold fully visible
+        .to(el!, { opacity: 1, duration: 3.3, ease: 'none' })
+        // Fade out gracefully (no re-clip needed — instant reset at next runCycle)
+        .to(el!, { opacity: 0, duration: 0.5, ease: 'power2.in' });
     }
 
     const init = gsap.delayedCall(0.3, runCycle) as unknown as gsap.core.Tween;
@@ -237,7 +237,8 @@ export default function CertificatesSection() {
     return () => {
       init.kill();
       nextCall?.kill();
-      gsap.killTweensOf([left, right]);
+      gsap.killTweensOf(el);
+      gsap.set(el, { clearProps: 'clipPath,opacity' });
     };
   }, [reduced]);
 
@@ -350,11 +351,16 @@ export default function CertificatesSection() {
 
         {/* ── Cinematic heading ── */}
         <div className="cert-heading-block">
-          <h2 className="cert-heading" aria-label="Achievements">
+          <h2
+            ref={achHeadingRef}
+            className="cert-heading"
+            aria-label="Achievements"
+            suppressHydrationWarning
+          >
             {/* Left part: silver/white */}
-            <span ref={achLeftRef} className="cert-heading-white">ACHIEVE</span>
+            <span className="cert-heading-white">ACHIEVE</span>
             {/* Right part: crimson gradient */}
-            <span ref={achRightRef} className="cert-heading-crimson">MENTS</span>
+            <span className="cert-heading-crimson">MENTS</span>
           </h2>
           {/* Divider + diamond */}
           <div className="cert-divider-row" aria-hidden="true">
