@@ -71,7 +71,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body
-        style={{fontFamily: 'var(--font-body)',}}
         className="bg-[var(--bg)] text-[var(--text)]"
       >
         <a
