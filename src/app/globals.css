@@ -1344,25 +1344,29 @@ body {
 }
 
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   OPEN SOURCE PAGE  (os- prefix, fully scoped)
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* â”€â”€ Page wrapper â”€â”€ */
+/* =============================================================================
+   OPEN SOURCE PAGE  (os- prefix, fully scoped)
+   ============================================================================= */
+
+/* Page wrapper */
 .os-page {
   min-height: 100svh;
   padding: clamp(5rem, 10vh, 7rem) 1.5rem clamp(4rem, 8vh, 6rem);
 }
-
 .os-inner {
   max-width: 56rem;
   margin: 0 auto;
 }
 
-/* â”€â”€ Heading â€” identical font stack to cert-heading â”€â”€ */
+/* Heading — same font stack as cert-heading, centred */
 .os-heading {
   display: inline-flex;
   gap: 0;
   align-items: baseline;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(1.8rem, 7.2vw, 5.5rem);
   font-weight: 600;
@@ -1372,35 +1376,48 @@ body {
   margin: 0 0 0.6rem;
 }
 
-/* â”€â”€ Subtitle â”€â”€ */
+/* Subtitle — same font family as heading, centred */
 .os-subtitle {
-  font-family: var(--font-mono);
-  font-size: clamp(0.68rem, 1.4vw, 0.82rem);
-  letter-spacing: 0.16em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.72rem, 1.5vw, 0.9rem);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin: 0 0 2.5rem;
-  /* flex wrap so words flow naturally */
+  margin: 0 0 1.25rem;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
   gap: 0;
-  min-height: 1.6em; /* prevents layout shift when words are hidden */
+  min-height: 1.6em;
   overflow: visible;
 }
 
-/* Each word is inline-block so GSAP can tween them individually */
+/* Each word tweened individually by GSAP */
 .os-subtitle-word {
   display: inline-block;
 }
 
-/* â”€â”€ Cards container â”€â”€ */
+/* Divider row — Achievements-style, centred (reuses cert-divider-line + cert-divider-diamond) */
+.os-divider-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  max-width: 36rem;
+  margin: 0 auto 2.5rem;
+  overflow: visible;
+  padding: 6px 0;
+}
+
+/* Cards container */
 .os-cards {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-/* â”€â”€ Individual card â€” border-radius 26px â”€â”€ */
+/* Individual card */
 .os-card {
   display: flex;
   align-items: flex-start;
@@ -1412,37 +1429,22 @@ body {
   transition: border-color 0.22s ease, box-shadow 0.22s ease;
   will-change: transform;
 }
-
 .os-card:hover {
   border-color: var(--accent);
   box-shadow: 0 0 24px var(--accent-glow);
-}
-
-/* â”€â”€ Vertical float â€” amplitude increased to 22px â”€â”€ */
-@keyframes os-float {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-22px); }
-}
-
-.os-card-float-1 {
-  animation: os-float 4.2s ease-in-out infinite;
-  animation-delay: 0s;
-}
-.os-card-float-2 {
-  animation: os-float 4.2s ease-in-out infinite;
-  animation-delay: 1.4s;
-}
-.os-card-float-3 {
-  animation: os-float 4.2s ease-in-out infinite;
-  animation-delay: 2.8s;
-}
-
-/* Pause float on hover */
-.os-card:hover {
   animation-play-state: paused;
 }
 
-/* â”€â”€ Light theme â”€â”€ */
+/* Vertical float — 30px amplitude */
+@keyframes os-float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-30px); }
+}
+.os-card-float-1 { animation: os-float 4.2s ease-in-out infinite; animation-delay: 0s; }
+.os-card-float-2 { animation: os-float 4.2s ease-in-out infinite; animation-delay: 1.4s; }
+.os-card-float-3 { animation: os-float 4.2s ease-in-out infinite; animation-delay: 2.8s; }
+
+/* Light theme */
 [data-theme="light"] .os-card {
   box-shadow: 0 2px 14px rgba(0,0,0,0.07);
 }
@@ -1450,22 +1452,22 @@ body {
   box-shadow: 0 0 20px var(--accent-glow), 0 4px 18px rgba(0,0,0,0.09);
 }
 
-/* â”€â”€ Responsive â”€â”€ */
+/* Responsive */
 @media (max-width: 767px) {
-  .os-page     { padding-top: 5rem; padding-bottom: 3rem; }
-  .os-subtitle { margin-bottom: 1.75rem; }
-  .os-card     { padding: 1rem 1.1rem; gap: 0.75rem; border-radius: 20px; }
+  .os-page        { padding-top: 5rem; padding-bottom: 3rem; }
+  .os-subtitle    { margin-bottom: 1rem; }
+  .os-divider-row { margin-bottom: 2rem; }
+  .os-card        { padding: 1rem 1.1rem; gap: 0.75rem; border-radius: 20px; }
 }
 
-/* â”€â”€ Reduced motion â”€â”€ */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .os-card-float-1,
   .os-card-float-2,
-  .os-card-float-3   { animation: none; }
-  .os-heading        { opacity: 1 !important; transform: none !important; }
-  .os-subtitle-word  { opacity: 1 !important; transform: none !important; }
+  .os-card-float-3  { animation: none; }
+  .os-heading       { opacity: 1 !important; transform: none !important; }
+  .os-subtitle-word { opacity: 1 !important; transform: none !important; }
 }
-
 
 /* ═══════════════════════════════════════════════════════════════════════════
    PROJECTS PAGE  (proj- prefix, fully scoped)

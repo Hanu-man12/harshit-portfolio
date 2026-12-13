@@ -170,6 +170,13 @@ export default function OpenSourcePage() {
           ))}
         </p>
 
+        {/* ── Achievements-style divider + glowing diamond ── */}
+        <div className="os-divider-row" aria-hidden="true">
+          <div className="cert-divider-line" />
+          <div className="cert-divider-diamond" />
+          <div className="cert-divider-line" />
+        </div>
+
         {/* ── Cards ── */}
         <div className="os-cards">
           {visible.map((pr, i) => (
