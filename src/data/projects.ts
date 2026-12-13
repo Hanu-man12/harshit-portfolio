@@ -6,8 +6,8 @@ export const projects = [
     repository: "Hanu-man12/aether-health", github: "https://github.com/Hanu-man12/aether-health", live: null, featured: true, visible: true,
   },
   {
-    slug: "365-wanderlust", title: "365 Wanderlust", tagline: "Travel marketing website",
-    description: "A single-page Rajasthan travel marketing website for destinations and tours. It is a static frontend with no backend, built with React and Vite.",
+    slug: "365-wanderlust", title: "365 Wanderlust", tagline: "Global Travel & Tourism Platform",
+    description: "An interactive travel and tourism platform designed to explore destinations, discover travel experiences, and plan journeys across the world. It brings global destinations and travel opportunities together through an engaging digital experience.",
     tech: ["React 18","Vite","Tailwind CSS 4","Lucide React"], image: "/images/projects/365-wanderlust.svg",
     repository: "Hanu-man12/365wanderlust", github: "https://github.com/Hanu-man12/365wanderlust", live: "https://365wanderlust.com", featured: true, visible: true,
   },

@@ -19,45 +19,61 @@ interface Project {
 
 export default function ProjectCard({ project }: { project: Project }) {
   return (
-    <div className="border border-[var(--border)] bg-[var(--surface)] rounded-sm overflow-hidden group">
-      <div className="relative h-48 overflow-hidden">
+    /*
+     * proj-card: full-width horizontal card.
+     * Layout: image on the left (fixed width), content on the right.
+     * On mobile the image stacks above the content.
+     */
+    <div className="proj-card">
+      {/* Image — landscape orientation, fixed width on desktop */}
+      <div className="proj-card-img-wrap">
         <Image
           src={project.image}
           alt={project.title}
           fill
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="proj-card-img"
+          sizes="(max-width: 640px) 100vw, 380px"
         />
       </div>
-      <div className="p-6">
-        <h3 className="text-xl font-display mb-1" style={{fontFamily: 'var(--font-display)'}}>{project.title}</h3>
-        <p className="text-sm text-[var(--accent)] mb-3">{project.tagline}</p>
-        <p className="text-sm text-[var(--text-muted)] mb-4 leading-relaxed">{project.description}</p>
-        <div className="flex flex-wrap gap-2 mb-4">
+
+      {/* Content */}
+      <div className="proj-card-content">
+        <h3 className="proj-card-title">{project.title}</h3>
+        <p className="proj-card-tagline">{project.tagline}</p>
+        <p className="proj-card-desc">{project.description}</p>
+
+        <div className="proj-card-tech">
           {project.tech.map(t => (
-            <span
-              key={t}
-              className="text-xs px-2 py-0.5 rounded-full"
-              style={{background: 'var(--accent-dim)', color: 'var(--accent)'}}
-            >
-              {t}
-            </span>
+            <span key={t} className="proj-card-tech-tag">{t}</span>
           ))}
         </div>
-        <div className="flex gap-3">
+
+        <div className="proj-card-links">
           <Link
             href={`/projects/${project.slug}`}
-            className="text-sm font-medium text-[var(--accent)] hover:underline"
+            className="proj-card-link-primary"
           >
             View details <span aria-hidden="true">&rarr;</span>
           </Link>
           {project.github && (
-            <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} GitHub`} className="text-[var(--text-muted)] hover:text-[var(--accent)]">
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.title} GitHub`}
+              className="proj-card-link-icon"
+            >
               <GithubIcon size={18} />
             </a>
           )}
           {project.live && (
-            <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} live site`} className="text-[var(--text-muted)] hover:text-[var(--accent)]">
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.title} live site`}
+              className="proj-card-link-icon"
+            >
               <ExternalLink size={18} />
             </a>
           )}
