@@ -1486,6 +1486,10 @@ body {
   display: inline-flex;
   gap: 0;
   align-items: baseline;
+  /* Center horizontally within proj-inner */
+  width: 100%;
+  justify-content: center;
+  text-align: center;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(1.8rem, 7.2vw, 5.5rem);
   font-weight: 600;
@@ -1553,6 +1557,23 @@ body {
   transition: transform 0.5s ease;
 }
 .proj-card:hover .proj-card-img { transform: scale(1.04); }
+
+/* Per-project image fitting overrides:
+   Logos and screenshots that shouldn't be cropped use contain. */
+.proj-card-img-wrap[data-slug="aether-health"] .proj-card-img,
+.proj-card-img-wrap[data-slug="event-management"] .proj-card-img {
+  object-fit: contain;
+  object-position: center;
+}
+/* Neutral bg so contain images don't float on a black void */
+.proj-card-img-wrap[data-slug="aether-health"],
+.proj-card-img-wrap[data-slug="event-management"] {
+  background: #111;
+}
+[data-theme="light"] .proj-card-img-wrap[data-slug="aether-health"],
+[data-theme="light"] .proj-card-img-wrap[data-slug="event-management"] {
+  background: #f0f0f0;
+}
 
 /* Content pane */
 .proj-card-content {

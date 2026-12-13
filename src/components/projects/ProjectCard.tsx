@@ -23,7 +23,7 @@ export default function ProjectCard({ project }: { project: Project }) {
   return (
     <div className="proj-card">
       {/* Image — landscape, fixed width on desktop */}
-      <div className="proj-card-img-wrap">
+      <div className="proj-card-img-wrap" data-slug={project.slug}>
         <Image
           src={project.image}
           alt={project.title}
