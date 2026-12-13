@@ -41,7 +41,7 @@ export default function ProjectsPage() {
       return;
     }
 
-    // Start state: clipped from bottom, invisible, translated down
+    // Set hidden start state client-side only (inside useEffect = no SSR mismatch)
     gsap.set(el, { opacity: 0, y: 36, clipPath: 'inset(100% 0% 0% 0%)' });
 
     let shimmerTimer: gsap.core.Tween | null = null;
@@ -125,7 +125,7 @@ export default function ProjectsPage() {
           ref={headingRef}
           className="proj-heading"
           aria-label="All Projects"
-          style={{ opacity: 0 }}
+          suppressHydrationWarning
         >
           <span className="cert-heading-white">ALL&nbsp;</span>
           <span className="cert-heading-crimson">PROJECTS</span>

@@ -148,7 +148,7 @@ export default function OpenSourcePage() {
           ref={headingRef}
           className="os-heading"
           aria-label="Open Source"
-          style={{ opacity: 0 }}
+          suppressHydrationWarning
         >
           <span className="cert-heading-white">OPEN&nbsp;</span>
           <span className="cert-heading-crimson">SOURCE</span>
@@ -161,7 +161,7 @@ export default function OpenSourcePage() {
               key={i}
               ref={el => { wordRefs.current[i] = el; }}
               className="os-subtitle-word"
-              style={{ opacity: 0 }}
+              suppressHydrationWarning
               aria-hidden="true"
             >
               {word}
