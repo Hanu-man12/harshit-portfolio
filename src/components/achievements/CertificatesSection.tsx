@@ -193,6 +193,54 @@ export default function CertificatesSection() {
   const dragRef = useRef({ active: false, startX: 0, startAngle: 0, lastX: 0, lastTime: 0, velocity: 0 });
   const draggedRef = useRef(false);
 
+  // ── ACHIEVEMENTS heading: split-direction reveal (~5-6 s cycle) ──────────
+  // "ACHIEVE" slides in from left → right; "MENTS" slides in from right → left.
+  const achLeftRef  = useRef<HTMLSpanElement>(null);
+  const achRightRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const left  = achLeftRef.current;
+    const right = achRightRef.current;
+    if (!left || !right || reduced) {
+      if (left)  gsap.set(left,  { opacity: 1, x: 0 });
+      if (right) gsap.set(right, { opacity: 1, x: 0 });
+      return;
+    }
+
+    let nextCall: gsap.core.Tween | null = null;
+
+    function runCycle() {
+      // Reset both spans to their starting positions
+      gsap.set(left!,  { opacity: 0, x: -80 });
+      gsap.set(right!, { opacity: 0, x:  80 });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // in(0.7) + hold(3.5) + out(0.5) + gap(1.0) ≈ 5.7 s
+          nextCall = gsap.delayedCall(1.0, runCycle) as unknown as gsap.core.Tween;
+        },
+      });
+
+      // Both slide simultaneously to their natural positions
+      tl.to([left!, right!], {
+        x: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0,
+      })
+      // Hold
+      .to([left!, right!], { opacity: 1, duration: 3.5, ease: 'none' })
+      // Slide back out
+      .to(left!,  { x: -60, opacity: 0, duration: 0.5, ease: 'power2.in' }, '<')
+      .to(right!, { x:  60, opacity: 0, duration: 0.5, ease: 'power2.in' }, '<');
+    }
+
+    const init = gsap.delayedCall(0.3, runCycle) as unknown as gsap.core.Tween;
+
+    return () => {
+      init.kill();
+      nextCall?.kill();
+      gsap.killTweensOf([left, right]);
+    };
+  }, [reduced]);
+
   // Direct DOM write — zero React re-renders
   const applyRotation = useCallback((deg: number) => {
     rotationRef.current = deg;
@@ -304,9 +352,9 @@ export default function CertificatesSection() {
         <div className="cert-heading-block">
           <h2 className="cert-heading" aria-label="Achievements">
             {/* Left part: silver/white */}
-            <span className="cert-heading-white">ACHIEVE</span>
+            <span ref={achLeftRef} className="cert-heading-white">ACHIEVE</span>
             {/* Right part: crimson gradient */}
-            <span className="cert-heading-crimson">MENTS</span>
+            <span ref={achRightRef} className="cert-heading-crimson">MENTS</span>
           </h2>
           {/* Divider + diamond */}
           <div className="cert-divider-row" aria-hidden="true">

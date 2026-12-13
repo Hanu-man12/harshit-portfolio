@@ -80,40 +80,43 @@ export default function AchievementsSection() {
   const hackRef      = useRef<HTMLSpanElement>(null);
   const posRef       = useRef<HTMLSpanElement>(null);
   const headingRef   = useRef<HTMLDivElement>(null);
+  const h2Ref        = useRef<HTMLHeadingElement>(null);
   const cardRefs     = useRef<(HTMLDivElement | null)[]>([]);
-  // Timeline ref for cleanup
   const headingTlRef = useRef<gsap.core.Timeline | null>(null);
 
-  // ── Heading animation ──────────────────────────────────────────────────────
+  // ── HACKATHON POSITIONS: 3D vertical flip reveal (~5-6 s cycle) ──────────
+  // The whole h2 rotates from rotateX(-90deg) → rotateX(0) with perspective.
+  // The parent wrapper (.hack-heading) already has perspective via CSS.
   useEffect(() => {
     if (reduced) return;
-    const hack = hackRef.current;
-    const pos  = posRef.current;
-    if (!hack || !pos) return;
+    const el = h2Ref.current;
+    if (!el) return;
 
-    const timeline = gsap.timeline({ repeat: -1 });
-    headingTlRef.current = timeline;
-    timeline
-      .fromTo(
-        [hack, pos],
-        { x: (i) => (i === 0 ? -100 : 100), opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.72, ease: 'power3.out', stagger: 0 },
-      )
-      .to([hack, pos], { opacity: 1, duration: 5.78, ease: 'none' })
-      .to(
-        [hack, pos],
-        {
-          x: (i) => (i === 0 ? -60 : 60),
-          opacity: 0,
-          duration: 0.5,
-          ease: 'power2.in',
+    let nextCall: gsap.core.Tween | null = null;
+
+    function runCycle() {
+      // Start: flipped away (top edge away from viewer)
+      gsap.set(el!, { rotateX: -90, opacity: 0, transformOrigin: '50% 50%' });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // flip-in(0.75) + hold(3.3) + flip-out(0.5) + gap(1.15) ≈ 5.7 s
+          nextCall = gsap.delayedCall(1.15, runCycle) as unknown as gsap.core.Tween;
         },
-      );
+      });
+
+      tl
+        .to(el!, { rotateX: 0, opacity: 1, duration: 0.75, ease: 'power3.out' })
+        .to(el!, { opacity: 1, duration: 3.3, ease: 'none' })
+        .to(el!, { rotateX: 90, opacity: 0, duration: 0.5, ease: 'power2.in' });
+    }
+
+    const init = gsap.delayedCall(0.3, runCycle) as unknown as gsap.core.Tween;
 
     return () => {
-      timeline.kill();
-      headingTlRef.current = null;
-      gsap.killTweensOf([hack, pos]);
+      init.kill();
+      nextCall?.kill();
+      gsap.killTweensOf(el);
     };
   }, [reduced]);
 
@@ -159,7 +162,13 @@ export default function AchievementsSection() {
     >
       {/* ── Heading ── */}
       <div ref={headingRef} className="hack-heading-wrap">
-        <h2 className="hack-heading" aria-label="Hackathon Positions">
+        <h2
+          ref={h2Ref}
+          className="hack-heading"
+          aria-label="Hackathon Positions"
+          style={{ perspective: '600px' }}
+          suppressHydrationWarning
+        >
           <span ref={hackRef} className="hack-word hack-word-left">HACKATHON</span>
           {' '}
           <span ref={posRef}  className="hack-word hack-word-right">POSITIONS</span>
