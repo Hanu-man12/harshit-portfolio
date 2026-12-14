@@ -1,37 +1,37 @@
-# Crimson WarpField animated background with four-variant switcher
+# Legacy Hero cleanup and terminal glassmorphism — not applied
 
-This change adds `WarpField.tsx`, a self-contained Three.js canvas component with four animated scenes — HYPERSPACE, STREAKS, LETTERS, KEYCAPS — all restricted to a crimson/black/white palette. It is loaded via Next.js `dynamic` with `ssr: false` and inserted as the first child of `HeroSection`, sitting at z-index 0 behind all existing content. A 2×2 variant switcher panel floats at z-index 50 on the right edge. The rest of `HeroSection` and all other pages are unmodified except `globals.css`, which gains the `--warpfield-scrim` variable used by a legibility overlay.
+Three cleanup tasks were assigned on top of the Crimson WarpField implementation: (1) remove the old right-side visual composition from `HeroSection.tsx`, (2) strip legacy mobile background image CSS from `globals.css`, and (3) convert the `HeroTerminal` panel background to dark glassmorphism. The git history beyond the last three commits is corrupted; the review is based on reading the current working-tree state of the relevant files against the task requirements.
 
-**Watch for:** The variant switcher sets `outline: none` with no focus-visible replacement (confirmed); `capSpeed` is declared but never used in the KEYCAPS animate path (confirmed); the `speed` prop is captured in the RAF closure but excluded from the `useEffect` dependency array, so a prop change after mount silently takes no effect (confirmed); and the light-mode scrim is a white overlay that substantially dims the crimson animation in light theme (confirmed).
+**Watch for:** All three requested changes are absent from the codebase. The right-side legacy elements (`PlanetScene`, mobile `Image`, astronaut `motion.div`, `useMediaTier`) are still present in `HeroSection.tsx`. `HeroTerminal.tsx` still uses `bg-[var(--surface)]` with no `backdropFilter`. The cleanup report (`cleanup-report.md`) states explicitly that "no elements were removed in this pass" and that `HeroSection.tsx` was "unchanged in this revision" — confirming the work was never done, not lost to git corruption.
 
-**Verdict**: NEEDS_CHANGES
+**Verdict**: CHANGES_REQUESTED
 
 ---
 
 ## High-level view
 
-WarpField is architecturally clean: each scene variant is a pure builder function that returns `{ animate, dispose, objects }`, the RAF loop swaps scenes by calling `dispose()` and rebuilding on variant change, and cleanup on unmount is complete. The component composes well with HeroSection — added as first child, pointer-events off on the canvas, the switcher panel carrying its own `pointerEvents: auto`.
+The cleanup report states explicitly that `HeroSection.tsx` was "unchanged in this revision" — confirming the work was not done, not lost to git corruption. All legacy elements remain live in production code and the terminal panel still has an opaque surface background.
 
-Keyboard accessibility is incomplete. The switcher buttons activate on Enter and Space correctly and carry `aria-pressed`, but `outline: none` is set with no `:focus-visible` replacement. A keyboard user tabbing through the switcher gets zero focus indication.
+The right-side div renders `PlanetScene` on desktop and `heroBgMobile.jpg` on mobile, both at z-10. On desktop a second Three.js scene loads alongside WarpField and covers it; on mobile the JPEG sits as a full-inset overlay at 25% opacity, partially obscuring the WarpField rather than replacing it.
 
-The `speed` prop is closed over inside the `useEffect` that's gated only on `[fov]`. Because the effect doesn't re-run when `speed` changes, any external prop update after mount is ignored. `capSpeed` inside `buildKeycaps` is a dead constant — it's computed but never referenced in the `animate` function, which uses the `speed` argument directly.
+`globals.css` has no `url(...)` image references for a hero mobile background — that task item is a non-issue in the current codebase. The only remaining CSS concern would follow from `HeroSection.tsx` changes.
 
-The reduced-motion check is a one-shot `.matches` at mount. A user who enables the preference after the component mounts continues to see the animation. The light-mode scrim (`rgba(255,255,255,0.35)`) makes sense for text legibility but washes the dark crimson particles noticeably; this is a design call, but worth flagging given the palette intent.
+The terminal panel's `bg-[var(--surface)]` resolves to a solid colour in both themes. Without `backdrop-filter` and a semi-transparent background, the WarpField canvas behind the panel is invisible.
 
 ---
 
 <details>
 <summary>Issues (5)</summary>
 
-1. **Focus ring stripped** — `outline: 'none'` on switcher buttons has no `:focus-visible` fallback. Keyboard users receive no visual indication of which button is focused. Add a `focusVisible` style or use a CSS class with `:focus-visible { outline: ... }`.
+1. **PlanetScene not removed** — `HeroSection.tsx` still imports and renders `PlanetScene` via dynamic import inside the right-side div. Remove the dynamic import declaration, the `Suspense` wrapper, and the containing div entirely.
 
-2. **`speed` prop stale in RAF** — The main `useEffect` closes over `speed` but declares only `[fov]` as a dependency (suppressed with `// eslint-disable-next-line`). A prop change after mount never reaches the loop. Either add `speed` to the dependency array and reinitialize the renderer, or move the speed read into the RAF via a ref (`speedRef.current = speed` in a separate effect).
+2. **Legacy mobile Image not removed** — The `tier !== 'desktop'` branch in the right-side div renders `assets.hero.heroBgMobile` as a full-bleed `<Image>` at z-10. On mobile this visually replaces the WarpField. Remove this `<Image>` and its `else` branch.
 
-3. **`capSpeed` dead constant** — `const capSpeed = BASE_SPEED * VARIANT_MULTIPLIER.KEYCAPS` in `buildKeycaps` is computed and never used; the animate function receives `speed` directly and ignores `capSpeed`. Delete the constant; it implies a multiplier override that isn't wired.
+3. **Astronaut motion.div not removed** — The floating astronaut `<motion.div>` with its `<Image>` tags is still inside the right-side div. Remove it along with the parent div.
 
-4. **Reduced-motion not reactive** — `prefersReduced` is read once at mount via `.matches`. A user toggling the OS preference after mount sees no effect until page reload. Add a `change` listener on the `matchMedia` result and cancel/restart the RAF accordingly.
+4. **Unused imports not cleaned up** — After the right-side div is removed, `Image`, `assets`, `useMediaTier`, and the `PlanetScene` dynamic import are dead. Remove them and the `tier` variable derived from `useMediaTier`.
 
-5. **Light-mode scrim opacity** — `--warpfield-scrim: rgba(255,255,255,0.35)` in the light theme applies a 35% white wash over the canvas, which substantially dims the crimson palette. If the animation is intended to be visible in light mode, reduce this to ≤0.15 or use a dark gradient overlay instead.
+5. **HeroTerminal glassmorphism not applied** — `HeroTerminal.tsx` line 27 has `bg-[var(--surface)]` with no `backdropFilter`. Replace the Tailwind background class with an inline style: `background: rgba(5,0,0,0.62)`, `backdropFilter: 'blur(14px)'`, `WebkitBackdropFilter: 'blur(14px)'`. Border, corner accents, and all text must stay unchanged.
 
 </details>
 
@@ -40,58 +40,55 @@ The reduced-motion check is a one-shot `.matches` at mount. A user who enables t
 <details>
 <summary>Details</summary>
 
-## Focus ring gap on switcher buttons
+## Right-side div still live in HeroSection
 
-Each switcher button explicitly sets `outline: 'none'` with no compensating style. This is a confirmed WCAG 2.4.7 failure. The buttons are correctly marked with `aria-pressed` and respond to Enter/Space, so the semantic layer is fine — the visual layer is the gap. A one-line CSS rule using `:focus-visible` would close this:
+Lines 302–342 of `HeroSection.tsx` define a `<div>` with class `absolute inset-0 ... md:relative md:flex-1` that occupies the full right half of the Hero layout on desktop and overlays the entire section at 25% opacity on mobile. Inside it:
 
-```css
-button:focus-visible { outline: 2px solid #dc143c; outline-offset: 2px; }
+- `{tier === 'desktop'}` renders `<PlanetScene />` inside a `Suspense` boundary — a second Three.js scene loading alongside WarpField.
+- The `else` branch renders `<Image src={assets.hero.heroBgMobile.src} ... className="object-cover w-full h-full" loading="eager" />` — a JPEG that covers the Hero on mobile with an eager fetch.
+- A `<motion.div>` with continuous `y` animation renders the astronaut SVG as an absolutely-positioned element in the bottom-right corner.
+
+The import block at lines 5, 8, 9, and 15 still references `Image`, `assets`, `useMediaTier`, and `PlanetScene`. Line 26 declares `const tier = useMediaTier()`. All of these are dead once the right-side div is removed.
+
+The right-side div carries `z-10`, the same z-index as the Hero content area on the left. On desktop, `PlanetScene` renders an opaque Three.js canvas that overlaps the WarpField canvas (z-0). On mobile, the JPEG image renders at 25% opacity as a full-inset overlay — the WarpField is partially obscured, not cleanly replaced.
+
+## Terminal panel opaque background
+
+`HeroTerminal.tsx` line 27:
+
+```tsx
+className="relative border border-[var(--border)] bg-[var(--surface)] p-4 rounded-sm text-xs"
 ```
 
-or inline via a `onFocus`/`onBlur` state approach if inline styles are required.
+`--surface` resolves to a solid colour in both themes (dark: near-black, light: near-white). There is no `backdropFilter`, no `webkit-backdropFilter`, and no semi-transparent `background` override. The WarpField canvas directly behind the panel is completely hidden.
 
-## `speed` prop stale in RAF loop
+The fix is to remove `bg-[var(--surface)]` from the className and add an inline `style` on the same element:
 
-The `useEffect` initializes the renderer, camera, scene, and RAF loop once, gated on `[fov]`. The `speed` prop is read inside the loop:
-
-```ts
-const mult = speed ?? VARIANT_MULTIPLIER[currentVariant];
+```tsx
+style={{
+  fontFamily: 'var(--font-mono)',
+  color: 'var(--text-muted)',
+  minWidth: 260,
+  background: 'rgba(5, 0, 0, 0.62)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+}}
 ```
 
-Because `speed` is captured in the closure at effect creation time and the effect doesn't re-run on prop change, this value never updates. The `// eslint-disable-next-line react-hooks/exhaustive-deps` comment at the end of the effect suppresses the warning that would otherwise surface this. The fix with least disruption: add a `speedRef` and keep it current with a separate `useEffect(() => { speedRef.current = speed; }, [speed])`, then read `speedRef.current` in the loop.
-
-## `capSpeed` dead constant in KEYCAPS
-
-`buildKeycaps` computes `const capSpeed = BASE_SPEED * VARIANT_MULTIPLIER.KEYCAPS` (line 465) and declares `const sparkSpeedMult = 1.35`, but the `animate` function uses the `speed` argument passed in from the RAF loop — not `capSpeed`. The spark speed line reads `speed * sparkSpeedMult`, which is correct, and cap movement reads `speed` directly. `capSpeed` is never referenced after its declaration. This is dead code that implies a velocity cap or override is in effect when it isn't.
-
-## Reduced-motion snapshot vs. live preference
-
-`prefersReduced` is set once:
-```ts
-const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-```
-
-If this is `false` at mount, the RAF loop starts. A user who subsequently enables reduced motion in their OS preferences keeps seeing animation until reload. The standard pattern is to subscribe to the media query:
-
-```ts
-const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-mql.addEventListener('change', handler);
-// remove in cleanup
-```
-
-and pause or stop the RAF on a `change` event.
+The crimson tint (`rgb(5,0,0)`) is subtle — it harmonises with the WarpField palette without shifting the text colour. The 62% opacity keeps the panel readable against both dark and light backgrounds. For the light theme, the existing `--warpfield-scrim` already applies a 15% white wash over the WarpField, so the panel contrast remains acceptable. If light-mode contrast is marginal, an optional `[data-theme="light"]` rule could raise the opacity to ~0.75 for that theme specifically.
 
 </details>
 
 ---
 
 <details>
-<summary>Files changed</summary>
+<summary>Files requiring changes</summary>
 
-- `src/components/hero/WarpField.tsx` — new file; self-contained Three.js component with four scene variants and variant switcher
-- `src/components/hero/HeroSection.tsx` — added `WarpField` dynamic import, `<WarpField />` as first child, and scrim div
-- `src/app/globals.css` — added `--warpfield-scrim` CSS variable for `:root`, dark, and light themes
+- `src/components/hero/HeroSection.tsx` — remove right-side div (lines ~302–342), remove dead imports (`Image`, `assets`, `useMediaTier`, `PlanetScene` dynamic import), remove `tier` variable
+- `src/components/hero/HeroTerminal.tsx` — replace `bg-[var(--surface)]` with inline `background` + `backdropFilter` style
 
-Full diff: `git -C d:\harshit-portfolio diff main~1...HEAD` (or `git show HEAD` if the tree reference is unavailable)
+No changes needed to `globals.css` for a mobile background — there are no `url(...)` image references to hero background images in that file.
+
+Full diff context: `git -C d:\harshit-portfolio diff HEAD~1...HEAD` (shows the most recent WarpField bug fix only; earlier cleanup commits are in the corrupted part of the object store)
 
 </details>

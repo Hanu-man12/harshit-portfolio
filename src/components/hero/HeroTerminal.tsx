@@ -24,8 +24,14 @@ export default function HeroTerminal() {
 
   return (
     <div
-      className="relative border border-[var(--border)] bg-[var(--surface)] p-4 rounded-sm text-xs"
-      style={{fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', minWidth: 260}}
+      className="relative border border-[var(--border)] p-4 rounded-sm text-xs"
+      style={{fontFamily: 'var(--font-mono)',
+        color: 'var(--text-muted)',
+        minWidth: 260,
+        background: 'rgba(5, 0, 0, 0.60)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        boxShadow: 'inset 0 0 0 1px rgba(230, 57, 70, 0.08), 0 8px 32px rgba(0,0,0,0.4)'}}
     >
       {/* HUD corner brackets */}
       <span className="absolute top-0 left-0 w-3 h-3 border-t border-l border-[var(--accent)]" />

@@ -1,18 +1,14 @@
 'use client';
-import { useEffect, useRef, useState, Suspense } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import gsap from 'gsap';
 import { profile } from '@/data/profile';
-import { assets } from '@/data/assets';
-import { useMediaTier } from '@/lib/useMediaTier';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import Button from '@/components/ui/Button';
 import HeroTerminal from './HeroTerminal';
 import HeroStats from './HeroStats';
 
-const PlanetScene = dynamic(() => import('@/components/three/PlanetScene'), { ssr: false });
 const WarpField = dynamic(() => import('@/components/hero/WarpField'), { ssr: false });
 
 const SECTION_DOTS = [
@@ -23,7 +19,6 @@ const SECTION_DOTS = [
 ];
 
 export default function HeroSection() {
-  const tier = useMediaTier();
   const reduced = useReducedMotion();
   const nameRef = useRef<HTMLHeadingElement>(null);
   const [roleIdx, setRoleIdx] = useState(0);
@@ -299,42 +294,6 @@ export default function HeroSection() {
         <div className="mt-10">
           <HeroTerminal />
         </div>
-      </div>
-
-      {/* Right side */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-25 pointer-events-none md:relative md:inset-auto md:flex-1 md:opacity-100 md:pointer-events-auto z-10">
-        {tier === 'desktop' ? (
-          <Suspense fallback={<div className="w-full h-full" />}>
-            <div style={{ width: '100%', height: '100%', minHeight: 500 }}>
-              <PlanetScene />
-            </div>
-          </Suspense>
-        ) : (
-          <Image
-            src={assets.hero.heroBgMobile.src}
-            alt={assets.hero.heroBgMobile.alt}
-            width={assets.hero.heroBgMobile.width}
-            height={assets.hero.heroBgMobile.height}
-            className="object-cover w-full h-full"
-            loading="eager"
-          />
-        )}
-        {/* Astronaut */}
-        <motion.div
-          className="absolute bottom-10 right-10 z-10"
-          animate={reduced ? {} : { y: [-10, 10, -10] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <Image
-            src={assets.hero.astronaut.src}
-            alt={assets.hero.astronaut.alt}
-            width={assets.hero.astronaut.width}
-            height={assets.hero.astronaut.height}
-            className="w-36 sm:w-44 md:w-[min(30vw,400px)] h-auto"
-            priority
-            sizes="(max-width: 768px) 100vw, 400px"
-          />
-        </motion.div>
       </div>
 
       {/* Section dots */}
