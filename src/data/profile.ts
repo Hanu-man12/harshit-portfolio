@@ -1,8 +1,8 @@
 export const profile = {
   name: "Harshit Shaw",
   location: "Kolkata, West Bengal, India",
-  roles: ["BCA Student", "Backend Developer", "Open-Source Contributor"],
-  tagline: "Building scalable backend systems, working with PostgreSQL, and exploring real-world AI & cloud solutions.",
+  roles: ["BCA Student", "Full Stack Developer", "Computer Science Enthusiast", "Open-Source Contributor"],
+  tagline: "Building scalable applications and backend systems with a focus on clean architecture, databases, cloud technologies, and practical problem-solving.",
   education: { degree: "BCA", institution: "Techno Main Salt Lake", expectedYear: 2027 },
   links: {
     github: "https://github.com/Hanu-man12",

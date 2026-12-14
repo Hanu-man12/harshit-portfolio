@@ -5,12 +5,24 @@ import * as THREE from 'three';
 
 export type WarpVariant = 'HYPERSPACE' | 'STREAKS' | 'LETTERS' | 'KEYCAPS';
 
+export const WARP_VARIANTS: WarpVariant[] = ['HYPERSPACE', 'STREAKS', 'LETTERS', 'KEYCAPS'];
+
+export const WARP_VARIANT_CAPTIONS: Record<WarpVariant, string> = {
+  HYPERSPACE: 'ENTER THE CRIMSON CORRIDOR',
+  STREAKS: 'ENERGY IN MOTION',
+  LETTERS: 'DIGITAL SIGNAL STREAM',
+  KEYCAPS: 'ENGINEERED IN MOTION',
+};
+
 interface WarpFieldProps {
   variant?: WarpVariant;
   speed?: number;
   streakOpacity?: number;
   tileOpacity?: number;
   fov?: number;
+  hideSwitcher?: boolean;
+  activeVariant?: WarpVariant;
+  onVariantChange?: (v: WarpVariant) => void;
 }
 
 // ─── Colour palette ───────────────────────────────────────────────────────────
@@ -35,14 +47,9 @@ const VARIANT_MULTIPLIER: Record<WarpVariant, number> = {
   KEYCAPS: 0.7,
 };
 
-const VARIANT_CAPTIONS: Record<WarpVariant, string> = {
-  HYPERSPACE: 'ENTER THE CRIMSON CORRIDOR',
-  STREAKS: 'ENERGY IN MOTION',
-  LETTERS: 'DIGITAL SIGNAL STREAM',
-  KEYCAPS: 'ENGINEERED IN MOTION',
-};
+const VARIANT_CAPTIONS: Record<WarpVariant, string> = WARP_VARIANT_CAPTIONS;
 
-const VARIANTS: WarpVariant[] = ['HYPERSPACE', 'STREAKS', 'LETTERS', 'KEYCAPS'];
+const VARIANTS: WarpVariant[] = WARP_VARIANTS;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function rand(min: number, max: number) {
@@ -514,9 +521,15 @@ function buildKeycaps(scene: THREE.Scene, mobile: boolean) {
 }
 
 // ─── Main component ────────────────────────────────────────────────────────────
-export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, fov = 75 }: WarpFieldProps) {
+export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, fov = 75, hideSwitcher = false, activeVariant: controlledVariant, onVariantChange }: WarpFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [activeVariant, setActiveVariant] = useState<WarpVariant>(variantProp);
+  const [internalVariant, setInternalVariant] = useState<WarpVariant>(variantProp);
+  // Use controlled variant if provided, otherwise internal state
+  const activeVariant = controlledVariant ?? internalVariant;
+  function setActiveVariant(v: WarpVariant) {
+    if (onVariantChange) onVariantChange(v);
+    else setInternalVariant(v);
+  }
   const activeVariantRef = useRef<WarpVariant>(variantProp);
   // speedRef lets the RAF loop always read the latest speed prop without stale closure
   const speedRef = useRef<number | undefined>(speed);
@@ -686,10 +699,10 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fov]);
 
-  // Handle external variant prop changes
+  // Handle external variant prop changes (uncontrolled mode)
   useEffect(() => {
-    setActiveVariant(variantProp);
-  }, [variantProp]);
+    if (controlledVariant === undefined) setInternalVariant(variantProp);
+  }, [variantProp, controlledVariant]);
 
   if (webglFailed) {
     // CSS fallback
@@ -724,82 +737,150 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
         }}
       />
 
-      {/* Variant switcher panel */}
-      <div
-        style={{
-          position: 'absolute',
-          right: 16,
-          top: '50%',
-          transform: 'translateY(-50%)',
-          zIndex: 50,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-          gap: 8,
-          pointerEvents: 'auto',
-        }}
-        aria-label="WarpField variant selector"
-      >
-        {/* Caption */}
-        <span
-          style={{
-            fontFamily: 'var(--font-mono, monospace)',
-            fontSize: '0.5rem',
-            letterSpacing: '0.18em',
-            textTransform: 'uppercase',
-            color: 'rgba(255,255,255,0.55)',
-            marginBottom: 4,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {VARIANT_CAPTIONS[activeVariant]}
-        </span>
-
-        {/* 2×2 grid */}
+      {/* Variant switcher panel — hidden when hideSwitcher is true (desktop only via HeroSection) */}
+      {!hideSwitcher && (
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: 6,
+            position: 'absolute',
+            right: 16,
+            top: '50%',
+            transform: 'translateY(-50%)',
+            zIndex: 50,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            gap: 8,
+            pointerEvents: 'auto',
           }}
+          aria-label="WarpField variant selector"
         >
-          {VARIANTS.map(v => {
-            const isActive = v === activeVariant;
-            return (
-              <button
-                key={v}
-                aria-pressed={isActive}
-                onClick={() => setActiveVariant(v)}
-                className="warpfield-switcher-btn"
-                style={{
-                  padding: '5px 8px',
-                  fontSize: '0.52rem',
-                  fontFamily: 'var(--font-mono, monospace)',
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  cursor: 'pointer',
-                  border: isActive ? '1px solid #dc143c' : '1px solid rgba(255,255,255,0.2)',
-                  borderRadius: 4,
-                  background: isActive ? 'rgba(220,20,60,0.18)' : 'rgba(0,0,0,0.5)',
-                  color: isActive ? '#ff304f' : '#ffffff',
-                  boxShadow: isActive ? '0 0 8px 2px rgba(220,20,60,0.4)' : 'none',
-                  transition: 'all 0.2s',
-                  whiteSpace: 'nowrap',
-                  lineHeight: 1.3,
-                }}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveVariant(v);
-                  }
-                }}
-              >
-                {v}
-              </button>
-            );
-          })}
+          {/* Caption */}
+          <span
+            style={{
+              fontFamily: 'var(--font-mono, monospace)',
+              fontSize: '0.5rem',
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              color: 'rgba(255,255,255,0.55)',
+              marginBottom: 4,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {VARIANT_CAPTIONS[activeVariant]}
+          </span>
+
+          {/* 2×2 grid */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 6,
+            }}
+          >
+            {VARIANTS.map(v => {
+              const isActive = v === activeVariant;
+              return (
+                <button
+                  key={v}
+                  aria-pressed={isActive}
+                  onClick={() => setActiveVariant(v)}
+                  className="warpfield-switcher-btn"
+                  style={{
+                    padding: '5px 8px',
+                    fontSize: '0.52rem',
+                    fontFamily: 'var(--font-mono, monospace)',
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    cursor: 'pointer',
+                    border: isActive ? '1px solid #dc143c' : '1px solid rgba(255,255,255,0.2)',
+                    borderRadius: 4,
+                    background: isActive ? 'rgba(220,20,60,0.18)' : 'rgba(0,0,0,0.5)',
+                    color: '#ffffff',
+                    boxShadow: isActive ? '0 0 8px 2px rgba(220,20,60,0.4)' : 'none',
+                    transition: 'all 0.2s',
+                    whiteSpace: 'nowrap',
+                    lineHeight: 1.3,
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveVariant(v);
+                    }
+                  }}
+                >
+                  {v}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </>
+  );
+}
+
+// ─── Standalone switcher for use outside WarpField (e.g. mobile layout) ──────
+interface WarpVariantSwitcherProps {
+  activeVariant: WarpVariant;
+  onVariantChange: (v: WarpVariant) => void;
+}
+
+export function WarpVariantSwitcher({ activeVariant, onVariantChange }: WarpVariantSwitcherProps) {
+  return (
+    <div
+      style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}
+      aria-label="WarpField variant selector"
+    >
+      <span
+        style={{
+          fontFamily: 'var(--font-mono, monospace)',
+          fontSize: '0.5rem',
+          letterSpacing: '0.18em',
+          textTransform: 'uppercase',
+          color: 'rgba(255,255,255,0.55)',
+          marginBottom: 2,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {WARP_VARIANT_CAPTIONS[activeVariant]}
+      </span>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+        {WARP_VARIANTS.map(v => {
+          const isActive = v === activeVariant;
+          return (
+            <button
+              key={v}
+              aria-pressed={isActive}
+              onClick={() => onVariantChange(v)}
+              className="warpfield-switcher-btn"
+              style={{
+                padding: '5px 8px',
+                fontSize: '0.52rem',
+                fontFamily: 'var(--font-mono, monospace)',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+                border: isActive ? '1px solid #dc143c' : '1px solid rgba(255,255,255,0.2)',
+                borderRadius: 4,
+                background: isActive ? 'rgba(220,20,60,0.18)' : 'rgba(0,0,0,0.5)',
+                color: '#ffffff',
+                boxShadow: isActive ? '0 0 8px 2px rgba(220,20,60,0.4)' : 'none',
+                transition: 'all 0.2s',
+                whiteSpace: 'nowrap',
+                lineHeight: 1.3,
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onVariantChange(v);
+                }
+              }}
+            >
+              {v}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

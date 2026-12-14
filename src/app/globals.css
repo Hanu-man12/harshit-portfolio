@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 [data-theme="dark"] {
   --bg: #050505;
@@ -35,11 +35,11 @@
   --warpfield-scrim: rgba(0,0,0,0.45);
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   PRELOADER  â€” full polish
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRELOADER  — full polish
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* â”€â”€ Root overlay â”€â”€ */
+/* ── Root overlay ── */
 .pl-root {
   position: fixed;
   inset: 0;
@@ -48,7 +48,7 @@
   background: #03030a;
 }
 
-/* â”€â”€ Background layer â”€â”€ */
+/* ── Background layer ── */
 .pl-bg {
   position: absolute;
   inset: 0;
@@ -61,7 +61,7 @@
   object-position: center center;
 }
 
-/* Vignettes â”€â”€ */
+/* Vignettes ── */
 .pl-ov-top {
   position: absolute;
   inset: 0;
@@ -92,10 +92,10 @@
     radial-gradient(ellipse at 25% 58%, rgba(140,10,28,0.10) 0%, transparent 40%);
 }
 
-/* â”€â”€â”€ Layout container â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ─── Layout container ─────────────────────────────────────────────────────
    FIX 2: justify-content:center so the group sits in the vertical middle.
    Remove padding-top that was pushing everything up.
-â”€â”€ */
+── */
 .pl-layout {
   position: relative;
   z-index: 10;
@@ -104,21 +104,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;   /* â† centres the group vertically */
+  justify-content: center;   /* ← centres the group vertically */
   box-sizing: border-box;
   padding: clamp(24px, 4vh, 48px) 16px;
 }
 
-/* â”€â”€ The combined heading+gap+hud group â”€â”€ */
+/* ── The combined heading+gap+hud group ── */
 .pl-group {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* invisible on first paint â€” GSAP fades it in */
+  /* invisible on first paint — GSAP fades it in */
   visibility: hidden;
 }
 
-/* â”€â”€ Heading block â”€â”€ */
+/* ── Heading block ── */
 .pl-top {
   display: flex;
   flex-direction: column;
@@ -170,19 +170,19 @@
   text-transform: uppercase;
 }
 
-/* â”€â”€ Explicit gap between heading and ring â”€â”€ */
+/* ── Explicit gap between heading and ring ── */
 .pl-gap {
   flex-shrink: 0;
   height: clamp(24px, 4.5vh, 56px);
 }
 
-/* â”€â”€ HUD block â”€â”€ */
+/* ── HUD block ── */
 .pl-hud {
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
-  /* FIX 3: Medium ring â€” slightly smaller viewBox radius means ring itself is medium */
+  /* FIX 3: Medium ring — slightly smaller viewBox radius means ring itself is medium */
   width: clamp(160px, 28vw, 230px);
 }
 
@@ -231,7 +231,7 @@
 }
 
 .pl-ready-text {
-  /* Same Orbitron font as heading â€” consistent identity */
+  /* Same Orbitron font as heading — consistent identity */
   font-family: var(--font-display-orbitron, 'Orbitron', 'Arial Black', sans-serif);
   font-weight: 700;
   font-size: clamp(0.62rem, 1.6vw, 1.1rem);
@@ -243,21 +243,21 @@
     0 0 30px rgba(230,57,70,0.28);
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ══════════════════════════════════════
    RESPONSIVE
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+══════════════════════════════════════ */
 
-/* â”€â”€ Tablet (640â€“1023 px) â”€â”€ */
+/* ── Tablet (640–1023 px) ── */
 @media (min-width: 640px) and (max-width: 1023px) {
   .pl-hud {
     width: clamp(180px, 30vw, 250px);
   }
 }
 
-/* â”€â”€ Mobile portrait (â‰¤ 639 px) â”€â”€ */
+/* ── Mobile portrait (≤ 639 px) ── */
 @media (max-width: 639px) {
   .pl-bg-img {
-    /* Astronaut is in the lower-center of the image â€” keep him centred */
+    /* Astronaut is in the lower-center of the image — keep him centred */
     object-position: center center;
   }
 
@@ -282,7 +282,7 @@
   }
 }
 
-/* â”€â”€ Mobile landscape â”€â”€ */
+/* ── Mobile landscape ── */
 @media (max-width: 767px) and (orientation: landscape) {
   .pl-bg-img {
     object-position: center center;
@@ -301,7 +301,7 @@
   }
 }
 
-/* â”€â”€ Reduced motion â”€â”€ */
+/* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
   .pl-root { display: none; }
 }
@@ -401,9 +401,9 @@ body {
   font-family: var(--font-mono);
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ═══════════════════════════════════════════════════════════════════════════
    HERO LETTER HOVER
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   ═══════════════════════════════════════════════════════════════════════════ */
 .hero-letter {
   display: inline-block;
   transition:
@@ -419,9 +419,100 @@ body {
   }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   CINEMATIC THEME TRANSITION â€” View Transitions API
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ═══════════════════════════════════════════════════════════════════════════
+   CINEMATIC THEME TRANSITION — View Transitions API
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* -------------------------------------------------------------------------------
+   HERO VIEW MY WORK BUTTON � Split Reveal hover
+   ------------------------------------------------------------------------------- */
+.hero-view-work-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px 20px;
+  font-size: 0.875rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: transparent;
+  border: 1.5px solid #ffffff;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+  z-index: 0;
+}
+
+.hero-view-work-btn::before,
+.hero-view-work-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: #dc143c;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: -1;
+}
+
+.hero-view-work-btn::before {
+  left: 0;
+  transform: translateX(-101%);
+}
+
+.hero-view-work-btn::after {
+  right: 0;
+  transform: translateX(101%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-view-work-btn:hover::before {
+    transform: translateX(0);
+  }
+  .hero-view-work-btn:hover::after {
+    transform: translateX(0);
+  }
+  .hero-view-work-btn:hover {
+    border-color: #dc143c;
+    color: #ffffff;
+  }
+}
+
+.hero-view-work-btn:focus-visible::before,
+.hero-view-work-btn:focus-visible::after {
+  transform: translateX(0);
+}
+.hero-view-work-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: #dc143c;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-view-work-btn::before,
+  .hero-view-work-btn::after {
+    transition: none;
+  }
+  .hero-view-work-btn:hover::before,
+  .hero-view-work-btn:hover::after {
+    display: none;
+  }
+  .hero-view-work-btn:hover {
+    background: #dc143c;
+    border-color: #dc143c;
+  }
+  .hero-view-work-btn:focus-visible::before,
+  .hero-view-work-btn:focus-visible::after {
+    display: none;
+  }
+  .hero-view-work-btn:focus-visible {
+    background: #dc143c;
+  }
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -459,11 +550,11 @@ body {
   }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   CERTIFICATES SECTION â€” Cinematic 3D Orbit  (cert- prefix, fully scoped)
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ═══════════════════════════════════════════════════════════════════════════
+   CERTIFICATES SECTION — Cinematic 3D Orbit  (cert- prefix, fully scoped)
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* â”€â”€ Section wrapper â”€â”€ */
+/* ── Section wrapper ── */
 .cert-section {
   padding-top: clamp(4rem, 6vw, 6rem);
   padding-bottom: 2rem;
@@ -474,9 +565,9 @@ body {
     #050304;
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ══════════════════════════════════════
    HEADING BLOCK
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+══════════════════════════════════════ */
 .cert-heading-block {
   text-align: center;
   padding: 0 1rem 1.25rem;
@@ -609,9 +700,9 @@ body {
   84% { box-shadow: 0 0 10px 3px var(--accent), 0 0 24px 7px rgba(220,57,70,0.62); }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ══════════════════════════════════════
    STAGE
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+══════════════════════════════════════ */
 .cert-stage {
   position: relative;
   width: 100%;
@@ -623,7 +714,7 @@ body {
 }
 .cert-stage:active { cursor: grabbing; }
 
-/* Deep cinematic background â€” dark maroon/black */
+/* Deep cinematic background — dark maroon/black */
 .cert-stage-bg {
   position: absolute;
   inset: 0;
@@ -633,7 +724,7 @@ body {
   z-index: 0;
 }
 
-/* Light theme â€” use a warm pearl stage while keeping the cards crisp. */
+/* Light theme — use a warm pearl stage while keeping the cards crisp. */
 [data-theme="light"] .cert-stage-bg {
   background:
     radial-gradient(ellipse at 52% 76%, rgba(214, 35, 53, 0.12) 0%, transparent 48%),
@@ -655,7 +746,7 @@ body {
   box-shadow: 0 0 12px 1px rgba(209, 34, 53, 0.34), 0 0 38px 8px rgba(166, 20, 37, 0.2), 0 0 86px 20px rgba(110, 14, 26, 0.14);
 }
 
-/* â”€â”€ HS monogram large background artwork â”€â”€ */
+/* ── HS monogram large background artwork ── */
 .cert-bg-logo {
   position: absolute;
   inset: 0;
@@ -671,7 +762,7 @@ body {
   opacity: 0.18;
   /* Use the logo's natural silver/dark colours without recolouring */
   mix-blend-mode: screen;
-  /* Override Next/Image absolute fill â€” position inside the flex container */
+  /* Override Next/Image absolute fill — position inside the flex container */
   position: relative !important;
   inset: auto !important;
   width: 55% !important;
@@ -683,7 +774,7 @@ body {
   mix-blend-mode: multiply;
 }
 
-/* â”€â”€ Orbit glow â€” crimson ellipse beneath cards â”€â”€ */
+/* ── Orbit glow — crimson ellipse beneath cards ── */
 .cert-orbit-glow {
   position: absolute;
   left: 50%;
@@ -702,9 +793,9 @@ body {
   z-index: 2;
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ══════════════════════════════════════
    3D RING
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+══════════════════════════════════════ */
 .cert-perspective {
   position: absolute;
   inset: 0;
@@ -716,7 +807,7 @@ body {
   z-index: 3;
 }
 
-/* Ring origin â€” zero size, only rotateY changes */
+/* Ring origin — zero size, only rotateY changes */
 .cert-ring {
   position: relative;
   width: 0;
@@ -726,7 +817,7 @@ body {
   will-change: transform;
 }
 
-/* â”€â”€ Card slot â€” positions the card on the orbit â”€â”€ */
+/* ── Card slot — positions the card on the orbit ── */
 .cert-card-slot {
   position: absolute;
   top: 0;
@@ -737,17 +828,17 @@ body {
   outline: none;
 }
 
-/* â”€â”€ Card inner â€” the flipping container â”€â”€ */
+/* ── Card inner — the flipping container ── */
 .cert-card-inner {
   width: 100%;
   height: 100%;
   position: relative;
   transform-style: preserve-3d;
-  /* No flip animation here â€” backface-visibility handles face visibility
+  /* No flip animation here — backface-visibility handles face visibility
      naturally as the ring rotates the slot's rotateY */
 }
 
-/* â”€â”€ Shared face styles â”€â”€ */
+/* ── Shared face styles ── */
 .cert-face {
   position: absolute;
   inset: 0;
@@ -762,13 +853,13 @@ body {
   background: #0d0507;
 }
 
-/* Front face â€” normal orientation */
+/* Front face — normal orientation */
 .cert-face-front {
   transform: rotateY(0deg);
 }
 
-/* Back face â€” flipped 180Â° so it faces away from viewer by default,
-   becomes visible when the slot's own rotateY from the ring takes it past 90Â° */
+/* Back face — flipped 180° so it faces away from viewer by default,
+   becomes visible when the slot's own rotateY from the ring takes it past 90° */
 .cert-face-back {
   transform: rotateY(180deg);
   display: flex;
@@ -788,7 +879,7 @@ body {
     inset 0 0 2px 1px rgba(220,57,70,0.4);
 }
 
-/* Focus / hover â€” brighter rim */
+/* Focus / hover — brighter rim */
 .cert-card-slot:hover .cert-rim,
 .cert-card-slot:focus-visible .cert-rim {
   box-shadow:
@@ -800,7 +891,7 @@ body {
   outline: none;
 }
 
-/* â”€â”€ Front: image wrapper â”€â”€ */
+/* ── Front: image wrapper ── */
 .cert-face-img-wrap {
   position: relative;
   width: 100%;
@@ -817,7 +908,7 @@ body {
   object-position: center;
 }
 
-/* â”€â”€ Front: footer label â”€â”€ */
+/* ── Front: footer label ── */
 .cert-face-footer {
   flex: 1 1 0;
   padding: 5px 7px;
@@ -856,7 +947,7 @@ body {
   margin: 0;
 }
 
-/* â”€â”€ Back: HS logo wrapper â”€â”€ */
+/* ── Back: HS logo wrapper ── */
 .cert-back-logo-wrap {
   position: relative;
   width: 65%;
@@ -876,9 +967,9 @@ body {
   height: 100% !important;
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ══════════════════════════════════════
    PREVIEW MODAL
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+══════════════════════════════════════ */
 .cert-preview-overlay {
   position: fixed;
   inset: 0;
@@ -959,9 +1050,9 @@ body {
   color: var(--text-muted); margin: 0;
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ══════════════════════════════════════
    RESPONSIVE
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+══════════════════════════════════════ */
 @media (max-width: 1023px) {
   .cert-face-title  { font-size: 0.58rem; }
   .cert-face-issuer { font-size: 0.56rem; letter-spacing: -0.025em; }
@@ -983,9 +1074,9 @@ body {
   }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ══════════════════════════════════════
    REDUCED MOTION
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+══════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   .cert-heading-white,
   .cert-heading-crimson,
@@ -995,16 +1086,16 @@ body {
   .cert-preview-panel { animation: none; }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ═══════════════════════════════════════════════════════════════════════════
    HACKATHON POSITIONS SECTION  (hack- prefix, fully scoped)
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* â”€â”€ Section â”€â”€ */
+/* ── Section ── */
 .hack-section {
   padding: 4rem 0 4rem;
 }
 
-/* â”€â”€ Heading â”€â”€ */
+/* ── Heading ── */
 .hack-heading-wrap {
   text-align: center;
   padding: 0 1.5rem 3.5rem;
@@ -1108,7 +1199,7 @@ body {
   box-shadow: 0 0 5px 1px rgba(163,13,34,0.55), 0 0 12px 3px rgba(163,13,34,0.22);
 }
 
-/* â”€â”€ Lanes container â”€â”€ */
+/* ── Lanes container ── */
 .hack-lanes {
   position: relative;
   width: 100%;
@@ -1120,7 +1211,7 @@ body {
   gap: 32px;
 }
 
-/* â”€â”€ Sticky card stack; the 32px flow gap remains between lanes â”€â”€ */
+/* ── Sticky card stack; the 32px flow gap remains between lanes ── */
 .hack-lane {
   position: sticky;
   top: clamp(68px, 8vh, 88px);
@@ -1137,7 +1228,7 @@ body {
   perspective: 1200px;
 }
 
-/* â”€â”€ Inner card â€” receives GSAP scale/opacity/y transforms â”€â”€ */
+/* ── Inner card — receives GSAP scale/opacity/y transforms ── */
 .hack-card-inner {
   position: relative;
   width: 100%;
@@ -1158,7 +1249,7 @@ body {
   will-change: transform, opacity;
 }
 
-/* â”€â”€ Card image â”€â”€ */
+/* ── Card image ── */
 .hack-card-img-wrap {
   position: relative;
   width: 100%;
@@ -1188,7 +1279,7 @@ body {
   pointer-events: none;
 }
 
-/* â”€â”€ Content block â”€â”€ */
+/* ── Content block ── */
 .hack-card-content {
   padding: clamp(1.5rem, 3vw, 2.75rem);
   display: flex;
@@ -1197,7 +1288,7 @@ body {
   gap: 0.6rem;
 }
 
-/* Badge â€” e.g. "6th Position in Voting" */
+/* Badge — e.g. "6th Position in Voting" */
 .hack-card-badge {
   display: inline-flex;
   align-self: flex-start;
@@ -1257,7 +1348,7 @@ body {
   user-select: none;
 }
 
-/* â”€â”€ HUD corners â”€â”€ */
+/* ── HUD corners ── */
 .hack-corner {
   position: absolute;
   width: 12px;
@@ -1270,7 +1361,7 @@ body {
 .hack-corner-bl { bottom: 6px; left: 6px;    border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); opacity: 0.7; }
 .hack-corner-br { bottom: 6px; right: 6px;   border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); opacity: 0.7; }
 
-/* â”€â”€ Dark theme specific depth â”€â”€ */
+/* ── Dark theme specific depth ── */
 [data-theme="dark"] .hack-card-inner {
   box-shadow:
     0 8px 40px rgba(0,0,0,0.5),
@@ -1281,7 +1372,7 @@ body {
   background: linear-gradient(to bottom, transparent 25%, rgba(0,0,0,0.65) 100%);
 }
 
-/* â”€â”€ Light theme â”€â”€ */
+/* ── Light theme ── */
 [data-theme="light"] .hack-card-inner {
   background: #fff;
   border-color: rgba(0,0,0,0.1);
@@ -1297,7 +1388,7 @@ body {
   background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.3) 100%);
 }
 
-/* â”€â”€ Responsive â”€â”€ */
+/* ── Responsive ── */
 @media (max-width: 1023px) {
   .hack-lanes { padding-inline: 1.5rem; }
   .hack-lane { top: 72px; }
@@ -1332,7 +1423,7 @@ body {
   .hack-card-num { font-size: 2rem; }
 }
 
-/* â”€â”€ Reduced motion â”€â”€ */
+/* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
   .hack-card-inner {
     opacity: 1 !important;
@@ -1346,7 +1437,7 @@ body {
   .hack-card-img { transition: none; }
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ═══════════════════════════════════════════════════════════════════════════
 
 /* =============================================================================
    OPEN SOURCE PAGE  (os- prefix, fully scoped)
@@ -1362,7 +1453,7 @@ body {
   margin: 0 auto;
 }
 
-/* Heading — same font stack as cert-heading, centred */
+/* Heading � same font stack as cert-heading, centred */
 .os-heading {
   display: inline-flex;
   gap: 0;
@@ -1379,7 +1470,7 @@ body {
   margin: 0 0 0.6rem;
 }
 
-/* Subtitle — same font family as heading, centred */
+/* Subtitle � same font family as heading, centred */
 .os-subtitle {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(0.72rem, 1.5vw, 0.9rem);
@@ -1401,7 +1492,7 @@ body {
   display: inline-block;
 }
 
-/* Divider row — Achievements-style, centred (reuses cert-divider-line + cert-divider-diamond) */
+/* Divider row � Achievements-style, centred (reuses cert-divider-line + cert-divider-diamond) */
 .os-divider-row {
   display: flex;
   align-items: center;
@@ -1438,7 +1529,7 @@ body {
   animation-play-state: paused;
 }
 
-/* Vertical float — 30px amplitude */
+/* Vertical float � 30px amplitude */
 @keyframes os-float {
   0%, 100% { transform: translateY(0); }
   50%       { transform: translateY(-30px); }
@@ -1472,9 +1563,9 @@ body {
   .os-subtitle-word { opacity: 1 !important; transform: none !important; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
+/* ---------------------------------------------------------------------------
    PROJECTS PAGE  (proj- prefix, fully scoped)
-   ═══════════════════════════════════════════════════════════════════════════ */
+   --------------------------------------------------------------------------- */
 
 /* Page wrapper */
 .proj-page {
@@ -1505,7 +1596,7 @@ body {
   will-change: clip-path, opacity, transform;
 }
 
-/* Divider row — reuses cert-divider-line + cert-divider-diamond */
+/* Divider row � reuses cert-divider-line + cert-divider-diamond */
 .proj-divider-row {
   display: flex;
   align-items: center;
@@ -1524,7 +1615,7 @@ body {
   gap: 1.5rem;
 }
 
-/* Card wrapper — GSAP animates opacity + translateY */
+/* Card wrapper � GSAP animates opacity + translateY */
 .proj-card-wrap {
   will-change: opacity, transform;
 }
@@ -1627,7 +1718,7 @@ body {
   letter-spacing: 0.04em;
 }
 
-/* External links — View Details removed */
+/* External links � View Details removed */
 .proj-card-links {
   display: flex;
   align-items: center;
@@ -1683,9 +1774,9 @@ body {
   .proj-card-img  { transition: none; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   WARPFIELD VARIANT SWITCHER — focus-visible ring
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* -------------------------------------------------------------------------------
+   WARPFIELD VARIANT SWITCHER � focus-visible ring
+   ------------------------------------------------------------------------------- */
 .warpfield-switcher-btn:focus-visible {
   outline: 2px solid #dc143c;
   outline-offset: 2px;

@@ -5,52 +5,28 @@ import { motion, AnimatePresence } from 'motion/react';
 import gsap from 'gsap';
 import { profile } from '@/data/profile';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-import Button from '@/components/ui/Button';
 import HeroTerminal from './HeroTerminal';
 import HeroStats from './HeroStats';
+import { WarpVariantSwitcher } from './WarpField';
+import type { WarpVariant } from './WarpField';
 
 const WarpField = dynamic(() => import('@/components/hero/WarpField'), { ssr: false });
-
-const SECTION_DOTS = [
-  { id: 'hero', label: '01' },
-  { id: 'about', label: '02' },
-  { id: 'internship', label: '03' },
-  { id: 'skills', label: '04' },
-];
 
 export default function HeroSection() {
   const reduced = useReducedMotion();
   const nameRef = useRef<HTMLHeadingElement>(null);
   const [roleIdx, setRoleIdx] = useState(0);
-  const [activeSection, setActiveSection] = useState('hero');
+  const [warpVariant, setWarpVariant] = useState<WarpVariant>('HYPERSPACE');
 
-  // Wave animation refs — accessible from both the component and the scramble effect
+  // Wave animation refs
   const waveIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isWavingRef = useRef(false);
-  // startWave ref holds triggerWave so the scramble effect can call it
   const startWaveRef = useRef<(() => void) | null>(null);
 
   // Role cycling
   useEffect(() => {
     const t = setInterval(() => setRoleIdx(i => (i + 1) % profile.roles.length), 2500);
     return () => clearInterval(t);
-  }, []);
-
-  // Section dots observer
-  useEffect(() => {
-    const ids = SECTION_DOTS.map(d => d.id);
-    const observers: IntersectionObserver[] = [];
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveSection(id); },
-        { threshold: 0.4 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-    return () => observers.forEach(o => o.disconnect());
   }, []);
 
   // If reduced motion, skip scramble but ensure heading is visible
@@ -60,14 +36,10 @@ export default function HeroSection() {
   }, [reduced]);
 
   // Set up the triggerWave function and store it in startWaveRef
-  // This effect runs once so the ref is stable
   useEffect(() => {
     function triggerWave() {
-      // Guard: skip if already running
       if (isWavingRef.current) return;
-      // Skip if user prefers reduced motion
       if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      // Skip if nameRef not ready
       const el = nameRef.current;
       if (!el) return;
       const letters = el.querySelectorAll<HTMLElement>('.hero-letter');
@@ -99,10 +71,7 @@ export default function HeroSection() {
     }
 
     startWaveRef.current = triggerWave;
-
-    return () => {
-      startWaveRef.current = null;
-    };
+    return () => { startWaveRef.current = null; };
   }, []);
 
   // Cleanup wave interval and GSAP on unmount
@@ -115,18 +84,12 @@ export default function HeroSection() {
       const el = nameRef.current;
       if (el) {
         const letters = el.querySelectorAll<HTMLElement>('.hero-letter');
-        if (letters.length) {
-          gsap.killTweensOf(letters);
-        }
+        if (letters.length) gsap.killTweensOf(letters);
       }
     };
   }, []);
 
-  // Name scramble — fires after preloader exits on initial load,
-  // and also on mount for repeat visits (no preloader shown).
-  // After scramble completes, the h1 textContent is replaced with
-  // individually-wrapped <span> elements for letter-hover.
-  // Then the auto-wave interval is started.
+  // Name scramble
   useEffect(() => {
     if (reduced || !nameRef.current) return;
 
@@ -135,7 +98,6 @@ export default function HeroSection() {
     const el = nameRef.current;
 
     function startAutoWave() {
-      // Clear any existing interval before starting
       if (waveIntervalRef.current) clearInterval(waveIntervalRef.current);
       waveIntervalRef.current = setInterval(() => {
         if (startWaveRef.current) startWaveRef.current();
@@ -144,7 +106,6 @@ export default function HeroSection() {
 
     function buildLetterSpans() {
       if (!el) return;
-      // Split into per-letter spans; space becomes a gap span
       const fragment = document.createDocumentFragment();
       finalText.split('').forEach((char) => {
         if (char === ' ') {
@@ -163,7 +124,6 @@ export default function HeroSection() {
       });
       el.textContent = '';
       el.appendChild(fragment);
-      // Start the auto-wave after spans are built
       startAutoWave();
     }
 
@@ -171,7 +131,6 @@ export default function HeroSection() {
       if (!el) return;
       let frame = 0;
       const total = 30;
-      // Make heading visible before scramble starts
       el.style.opacity = '1';
       el.textContent = finalText;
       const anim = setInterval(() => {
@@ -184,17 +143,14 @@ export default function HeroSection() {
         if (frame > total) {
           el.textContent = finalText;
           clearInterval(anim);
-          // After scramble settles, replace text with letter spans for hover + wave
           buildLetterSpans();
         }
       }, 50);
     }
 
-    // Check if preloader is currently in the DOM (initial page load)
     const preloaderInDom = !!document.querySelector('.pl-root');
 
     if (preloaderInDom) {
-      // Keep heading invisible until preloader signals done
       el.style.opacity = '0';
       const handler = () => runScramble();
       window.addEventListener('preloader:done', handler, { once: true });
@@ -206,7 +162,6 @@ export default function HeroSection() {
         }
       };
     } else {
-      // No preloader (navigated back, repeat visit) — ensure visible and run immediately
       el.style.opacity = '1';
       runScramble();
       return () => {
@@ -229,7 +184,11 @@ export default function HeroSection() {
   return (
     <section id="hero" className="relative min-h-screen flex flex-col md:flex-row overflow-hidden">
       {/* WarpField Three.js background — z-index 0, pointer-events none */}
-      <WarpField />
+      <WarpField
+        hideSwitcher
+        activeVariant={warpVariant}
+        onVariantChange={setWarpVariant}
+      />
 
       {/* Dark/light scrim for text legibility */}
       <div
@@ -243,19 +202,19 @@ export default function HeroSection() {
         }}
       />
 
-      {/* Left side */}
+      {/* Left content column */}
       <div className="flex-1 flex flex-col justify-center px-5 sm:px-6 md:px-16 pt-24 md:pt-20 pb-10 md:pb-12 z-10">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 border border-[var(--accent-dim)] bg-[var(--accent-dim)] rounded-full px-3 py-1 mb-6 w-fit">
           <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
-          <span className="text-xs text-[var(--accent)] font-medium">AVAILABLE FOR INTERNSHIPS</span>
+          <span className="text-xs font-medium" style={{ color: '#ffffff' }}>BUILDING • LEARNING • INNOVATING</span>
         </div>
 
-        {/* Name — wave triggers on mouse enter (desktop) and touch start (mobile) */}
+        {/* Name */}
         <h1
           ref={nameRef}
-          className="text-[clamp(3rem,12vw,8rem)] font-display leading-[0.9] text-[var(--text)] mb-4"
-          style={{ fontFamily: 'var(--font-display)', opacity: 0 }}
+          className="text-[clamp(3rem,12vw,8rem)] font-display leading-[0.9] mb-4"
+          style={{ fontFamily: 'var(--font-display)', opacity: 0, color: '#ffffff' }}
           onMouseEnter={handleNameInteraction}
           onTouchStart={handleNameInteraction}
         >
@@ -263,7 +222,7 @@ export default function HeroSection() {
         </h1>
 
         {/* Role typewriter */}
-        <div className="h-8 mb-4 overflow-hidden">
+        <div className="mb-4 overflow-hidden" style={{ minHeight: '2rem' }}>
           <AnimatePresence mode="wait">
             <motion.p
               key={roleIdx}
@@ -271,20 +230,26 @@ export default function HeroSection() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3 }}
-              className="text-lg text-[var(--accent)]"
+              className="text-lg"
+              style={{ color: 'var(--accent)' }}
             >
               {profile.roles[roleIdx]}
             </motion.p>
           </AnimatePresence>
         </div>
 
-        {/* Tagline */}
-        <p className="text-[var(--text-muted)] max-w-lg mb-8 leading-relaxed">{profile.tagline}</p>
+        {/* Description */}
+        <p className="max-w-lg mb-8 leading-relaxed" style={{ color: '#ffffff' }}>{profile.tagline}</p>
 
         {/* Buttons */}
         <div className="flex flex-wrap gap-4 mb-8">
-          <Button onClick={() => scrollToSection('projects')}>View My Work</Button>
-          <Button variant="outline" href={profile.resume} target="_blank" rel="noopener noreferrer">Download Resume</Button>
+          <button
+            onClick={() => scrollToSection('projects')}
+            className="hero-view-work-btn"
+            aria-label="View my work"
+          >
+            View My Work
+          </button>
         </div>
 
         {/* Stats */}
@@ -294,27 +259,29 @@ export default function HeroSection() {
         <div className="mt-10">
           <HeroTerminal />
         </div>
+
+        {/* Variant switcher — mobile only, below terminal */}
+        <div className="mt-6 md:hidden">
+          <WarpVariantSwitcher activeVariant={warpVariant} onVariantChange={setWarpVariant} />
+        </div>
       </div>
 
-      {/* Section dots */}
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-3 z-20">
-        {SECTION_DOTS.map(dot => (
-          <button
-            key={dot.id}
-            onClick={() => scrollToSection(dot.id)}
-            aria-label={`Scroll to section ${dot.label}`}
-            className="flex flex-col items-center gap-1 group"
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full transition-all ${
-                activeSection === dot.id ? 'bg-[var(--accent)] scale-125' : 'bg-[var(--border)]'
-              }`}
-            />
-            <span className="text-[9px] font-mono text-[var(--text-muted)] group-hover:text-[var(--accent)]" style={{ fontFamily: 'var(--font-mono)' }}>
-              {dot.label}
-            </span>
-          </button>
-        ))}
+      {/* Variant switcher — desktop only, right side absolute */}
+      <div
+        className="hidden md:flex"
+        style={{
+          position: 'absolute',
+          right: 16,
+          top: '50%',
+          transform: 'translateY(-50%)',
+          zIndex: 50,
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: 8,
+          pointerEvents: 'auto',
+        }}
+      >
+        <WarpVariantSwitcher activeVariant={warpVariant} onVariantChange={setWarpVariant} />
       </div>
     </section>
   );
