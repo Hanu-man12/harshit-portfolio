@@ -13,6 +13,7 @@ import HeroTerminal from './HeroTerminal';
 import HeroStats from './HeroStats';
 
 const PlanetScene = dynamic(() => import('@/components/three/PlanetScene'), { ssr: false });
+const WarpField = dynamic(() => import('@/components/hero/WarpField'), { ssr: false });
 
 const SECTION_DOTS = [
   { id: 'hero', label: '01' },
@@ -232,6 +233,21 @@ export default function HeroSection() {
 
   return (
     <section id="hero" className="relative min-h-screen flex flex-col md:flex-row overflow-hidden">
+      {/* WarpField Three.js background — z-index 0, pointer-events none */}
+      <WarpField />
+
+      {/* Dark/light scrim for text legibility */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 1,
+          pointerEvents: 'none',
+          background: 'var(--warpfield-scrim)',
+        }}
+      />
+
       {/* Left side */}
       <div className="flex-1 flex flex-col justify-center px-5 sm:px-6 md:px-16 pt-24 md:pt-20 pb-10 md:pb-12 z-10">
         {/* Badge */}
@@ -286,7 +302,7 @@ export default function HeroSection() {
       </div>
 
       {/* Right side */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-25 pointer-events-none md:relative md:inset-auto md:flex-1 md:opacity-100 md:pointer-events-auto">
+      <div className="absolute inset-0 flex items-center justify-center opacity-25 pointer-events-none md:relative md:inset-auto md:flex-1 md:opacity-100 md:pointer-events-auto z-10">
         {tier === 'desktop' ? (
           <Suspense fallback={<div className="w-full h-full" />}>
             <div style={{ width: '100%', height: '100%', minHeight: 500 }}>

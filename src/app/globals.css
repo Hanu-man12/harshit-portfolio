@@ -11,6 +11,7 @@
   --accent: #e63946;
   --accent-glow: rgba(230,57,70,0.4);
   --accent-dim: rgba(230,57,70,0.15);
+  --warpfield-scrim: rgba(0,0,0,0.45);
 }
 
 [data-theme="light"] {
@@ -24,12 +25,14 @@
   --accent: #c1121f;
   --accent-glow: rgba(193,18,31,0.25);
   --accent-dim: rgba(193,18,31,0.1);
+  --warpfield-scrim: rgba(255,255,255,0.35);
 }
 
 :root {
   --font-display: 'Bebas Neue', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  --warpfield-scrim: rgba(0,0,0,0.45);
 }
 
 /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
