@@ -462,7 +462,6 @@ function buildKeycaps(scene: THREE.Scene, mobile: boolean) {
   const sparks = new THREE.Points(sparkGeo, sparkMat);
   scene.add(sparks);
 
-  const capSpeed = BASE_SPEED * VARIANT_MULTIPLIER.KEYCAPS;
   const sparkSpeedMult = 1.35;
   let frame = 0;
 
@@ -519,10 +518,17 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeVariant, setActiveVariant] = useState<WarpVariant>(variantProp);
   const activeVariantRef = useRef<WarpVariant>(variantProp);
+  // speedRef lets the RAF loop always read the latest speed prop without stale closure
+  const speedRef = useRef<number | undefined>(speed);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const rafRef = useRef<number | null>(null);
   const pausedRef = useRef(false);
   const [webglFailed, setWebglFailed] = useState(false);
+
+  // Keep speedRef current whenever the prop changes
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
 
   // Update the ref when state changes (avoid stale closure in RAF)
   useEffect(() => {
@@ -545,8 +551,10 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
       return;
     }
 
-    // Reduced motion → still frame only
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // ─── Reactive reduced-motion ─────────────────────────────────────────
+    const reducedMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // reducedRef tracks live preference, used by the RAF loop
+    const reducedRef = { current: reducedMql.matches };
 
     // ─── Renderer ────────────────────────────────────────────────────────
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
@@ -590,6 +598,11 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
 
     // ─── RAF loop ────────────────────────────────────────────────────────
     function loop() {
+      // If reduced motion is now active, render one still frame and stop
+      if (reducedRef.current) {
+        renderer.render(scene, camera);
+        return;
+      }
       if (pausedRef.current) {
         rafRef.current = requestAnimationFrame(loop);
         return;
@@ -598,19 +611,39 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
       if (activeVariantRef.current !== currentVariant) {
         buildScene(activeVariantRef.current);
       }
-      const mult = speed ?? VARIANT_MULTIPLIER[currentVariant];
+      // Read speed from ref so prop changes after mount are picked up
+      const mult = speedRef.current ?? VARIANT_MULTIPLIER[currentVariant];
       const frameSpeed = BASE_SPEED * mult;
       bundle.animate(frameSpeed);
       renderer.render(scene, camera);
       rafRef.current = requestAnimationFrame(loop);
     }
 
-    if (prefersReduced) {
-      // Single still frame
+    if (reducedRef.current) {
+      // Single still frame; no RAF loop
       renderer.render(scene, camera);
     } else {
       rafRef.current = requestAnimationFrame(loop);
     }
+
+    // ─── React to live reduced-motion preference changes ─────────────────
+    function onReducedMotionChange(e: MediaQueryListEvent) {
+      reducedRef.current = e.matches;
+      if (e.matches) {
+        // Cancel the loop and render one still frame
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+        renderer.render(scene, camera);
+      } else {
+        // Restart the loop if it's not already running
+        if (rafRef.current === null) {
+          rafRef.current = requestAnimationFrame(loop);
+        }
+      }
+    }
+    reducedMql.addEventListener('change', onReducedMotionChange);
 
     // ─── Resize ──────────────────────────────────────────────────────────
     const resizeObserver = new ResizeObserver(() => {
@@ -637,6 +670,7 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
     // ─── Cleanup ─────────────────────────────────────────────────────────
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      reducedMql.removeEventListener('change', onReducedMotionChange);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -731,6 +765,7 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
                 key={v}
                 aria-pressed={isActive}
                 onClick={() => setActiveVariant(v)}
+                className="warpfield-switcher-btn"
                 style={{
                   padding: '5px 8px',
                   fontSize: '0.52rem',
@@ -744,7 +779,6 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
                   color: isActive ? '#ff304f' : '#ffffff',
                   boxShadow: isActive ? '0 0 8px 2px rgba(220,20,60,0.4)' : 'none',
                   transition: 'all 0.2s',
-                  outline: 'none',
                   whiteSpace: 'nowrap',
                   lineHeight: 1.3,
                 }}

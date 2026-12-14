@@ -25,7 +25,7 @@
   --accent: #c1121f;
   --accent-glow: rgba(193,18,31,0.25);
   --accent-dim: rgba(193,18,31,0.1);
-  --warpfield-scrim: rgba(255,255,255,0.35);
+  --warpfield-scrim: rgba(255,255,255,0.15);
 }
 
 :root {
@@ -1681,4 +1681,12 @@ body {
   .proj-card-wrap { opacity: 1 !important; transform: none !important; }
   .proj-card      { transition: none; }
   .proj-card-img  { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   WARPFIELD VARIANT SWITCHER — focus-visible ring
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.warpfield-switcher-btn:focus-visible {
+  outline: 2px solid #dc143c;
+  outline-offset: 2px;
 }

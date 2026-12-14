@@ -1,0 +1,11 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "Focus ring stripped — outline: none on switcher buttons has no :focus-visible fallback. Keyboard users receive no visual indication of which button is focused. Add a focusVisible style or a CSS class with :focus-visible { outline: ... }.",
+    "speed prop stale in RAF — the main useEffect closes over speed but declares only [fov] as a dependency (suppressed with eslint-disable). A prop change after mount never reaches the loop. Add a speedRef kept current by a separate effect and read speedRef.current inside the loop.",
+    "capSpeed dead constant — const capSpeed = BASE_SPEED * VARIANT_MULTIPLIER.KEYCAPS in buildKeycaps is never referenced; the animate function uses the speed argument directly. Delete the constant.",
+    "Reduced-motion not reactive — prefersReduced is read once at mount via .matches. A user toggling the OS preference after mount sees no effect until page reload. Subscribe to the matchMedia change event and cancel/restart the RAF accordingly.",
+    "Light-mode scrim opacity — --warpfield-scrim: rgba(255,255,255,0.35) applies a 35% white wash that substantially dims the crimson palette in light theme. Reduce to ≤0.15 or use a dark gradient overlay if the animation is meant to be visible."
+  ],
+  "reviewDoc": "d:\\harshit-portfolio\\.agents\\tasks\\warpfield-implementation\\review.md"
+}
