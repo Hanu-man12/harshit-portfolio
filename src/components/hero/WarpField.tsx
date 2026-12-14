@@ -637,6 +637,11 @@ export default function WarpField({ variant: variantProp = 'HYPERSPACE', speed, 
         }
         renderer.render(scene, camera);
       } else {
+        // Rebuild scene if the variant changed while motion was disabled,
+        // so the still frame shown before the first animated frame is current
+        if (activeVariantRef.current !== currentVariant) {
+          buildScene(activeVariantRef.current);
+        }
         // Restart the loop if it's not already running
         if (rafRef.current === null) {
           rafRef.current = requestAnimationFrame(loop);
