@@ -1,7 +1,8 @@
 {
-  "verdict": "APPROVED",
+  "verdict": "CHANGES_REQUESTED",
   "findings": [
-    "Glassmorphism crimson tint imperceptible — rgba(5,0,0,0.60) has a red channel of 2%, rendering identically to plain black at 60% opacity. If a visible crimson tint is required, raise the red channel to rgba(30,0,0,0.60). Non-blocking."
+    "View My Work scroll is dead on homepage — scrollToSection('projects') calls document.getElementById('projects'), which returns null because ProjectsSection is not imported or rendered in src/app/page.tsx. The button click handler silently does nothing. Add ProjectsSection to page.tsx, or change the button to navigate to /projects via Next.js router.",
+    "Split-reveal reduced-motion uses display: none on pseudo-elements — setting display: none on ::before/::after that are already off-screen via translateX(±101%) can trigger a layout recalculation on some browsers on hover. Use transition: none instead. Non-blocking."
   ],
   "reviewDoc": "d:\\harshit-portfolio\\.agents\\tasks\\warpfield-implementation\\review.md"
 }
