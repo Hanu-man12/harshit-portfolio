@@ -180,7 +180,7 @@ export default function ContactSection() {
       <div className="mx-auto max-w-7xl">
         <header className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
           <p className="mb-4 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-[var(--accent)]"><span className="h-px w-8 bg-[var(--accent)]/60" />Get in touch<span className="h-px w-8 bg-[var(--accent)]/60" /></p>
-          <h1 className="font-display text-5xl uppercase leading-[0.92] tracking-wide text-[var(--text)] sm:text-6xl md:text-7xl" style={{ fontFamily: 'var(--font-display)' }}>Let&apos;s build something <span className="text-[var(--accent)]">worth shipping.</span></h1>
+          <h1 className="font-display text-5xl uppercase leading-[0.92] tracking-wide text-[var(--text)] sm:text-6xl md:text-7xl" style={{ fontFamily: 'var(--font-display)' }}>Let&apos;s build something <span className="text-[var(--accent)] whitespace-nowrap">worth shipping.</span></h1>
           <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-[var(--text-muted)] sm:text-base">I&apos;m passionate about Computer Science and the engineering behind technology. With a strong foundation in programming, data structures and algorithms, database management systems, operating systems, computer networks, computer architecture, and software engineering, I enjoy understanding how systems work from the ground up. I&apos;m also exploring backend engineering, cloud computing, DevOps, and AI to turn technical knowledge into meaningful real-world solutions.</p>
         </header>
 
