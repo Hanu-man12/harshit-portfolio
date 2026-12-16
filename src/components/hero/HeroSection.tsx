@@ -245,6 +245,11 @@ export default function HeroSection() {
             onClick={() => router.push('/projects')}
             className="hero-view-work-btn"
             aria-label="View my work"
+            onPointerDown={(e) => {
+              const btn = e.currentTarget;
+              btn.classList.add('hero-view-work-btn--tapped');
+              setTimeout(() => btn.classList.remove('hero-view-work-btn--tapped'), 600);
+            }}
           >
             View My Work
           </button>

@@ -494,6 +494,17 @@ body {
   }
 }
 
+/* JS-driven tap class — holds the split-reveal for full animation duration
+   regardless of how quickly the finger lifts */
+.hero-view-work-btn--tapped::before,
+.hero-view-work-btn--tapped::after {
+  transform: translateX(0) !important;
+}
+.hero-view-work-btn--tapped {
+  border-color: #dc143c !important;
+  color: #ffffff !important;
+}
+
 .hero-view-work-btn:focus-visible::before,
 .hero-view-work-btn:focus-visible::after {
   transform: translateX(0);
