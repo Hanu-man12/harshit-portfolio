@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import gsap from 'gsap';
 import { profile } from '@/data/profile';
@@ -14,6 +15,7 @@ const WarpField = dynamic(() => import('@/components/hero/WarpField'), { ssr: fa
 
 export default function HeroSection() {
   const reduced = useReducedMotion();
+  const router = useRouter();
   const nameRef = useRef<HTMLHeadingElement>(null);
   const [roleIdx, setRoleIdx] = useState(0);
   const [warpVariant, setWarpVariant] = useState<WarpVariant>('HYPERSPACE');
@@ -177,10 +179,6 @@ export default function HeroSection() {
     if (startWaveRef.current) startWaveRef.current();
   }
 
-  function scrollToSection(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  }
-
   return (
     <section id="hero" className="relative min-h-screen flex flex-col md:flex-row overflow-hidden">
       {/* WarpField Three.js background — z-index 0, pointer-events none */}
@@ -244,7 +242,7 @@ export default function HeroSection() {
         {/* Buttons */}
         <div className="flex flex-wrap gap-4 mb-8">
           <button
-            onClick={() => scrollToSection('projects')}
+            onClick={() => router.push('/projects')}
             className="hero-view-work-btn"
             aria-label="View my work"
           >

@@ -60,7 +60,7 @@ export default function ProjectCard({ project }: { project: Project }) {
                 <span className="proj-card-link-label">GitHub</span>
               </a>
             )}
-            {project.live && (
+            {project.live && project.slug !== 'event-management' && (
               <a
                 href={project.live}
                 target="_blank"
