@@ -281,12 +281,12 @@ export default function InternshipSection() {
         <div ref={cardRef} className="intern-card-wrapper">
           <BorderGlow
             glowColor="350 85 60"
-            glowRadius={60}
-            glowIntensity={1.5}
-            coneSpread={35}
-            edgeSensitivity={50}
+            glowRadius={120}
+            glowIntensity={4}
+            coneSpread={60}
+            edgeSensitivity={80}
             borderRadius={28}
-            fillOpacity={0.6}
+            fillOpacity={1}
             animated={false}
             colors={['#DC143C', '#A30D25', '#FF334F']}
           >
