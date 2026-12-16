@@ -1958,3 +1958,321 @@ body {
 .about-back-face .cert-divider-row {
   max-width: 100%;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INTERNSHIP SECTION  (intern- prefix, fully scoped)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Section wrapper ── */
+.intern-section {
+  padding: clamp(4rem, 6vw, 6rem) 0 clamp(3rem, 5vw, 5rem);
+  overflow: hidden;
+}
+
+/* ── Inner max-width container ── */
+.intern-inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+}
+
+/* ── Heading wrapper — relative for the laser line ── */
+.intern-heading-relative {
+  position: relative;
+  display: inline-block;
+  /* Centre the block inside the cert-heading-block text-align:center container */
+  /* The h2 is display:inline-flex so this div wraps it tightly */
+}
+
+/* ── Laser line ── */
+.intern-laser-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 110%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(220, 20, 60, 0.6) 20%,
+    #dc143c 50%,
+    rgba(220, 20, 60, 0.6) 80%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 6px 2px rgba(220, 20, 60, 0.9),
+    0 0 14px 5px rgba(220, 20, 60, 0.4);
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  /* Transition handled by GSAP */
+}
+
+/* Individual chars — inline so the h2 wraps them naturally */
+.intern-char {
+  display: inline-block;
+}
+
+/* ── Card wrapper — receives scroll-entrance transition ── */
+.intern-card-wrapper {
+  margin-top: 2.5rem;
+  /* opacity / transform set inline by JS */
+}
+
+/* ── The card itself (inside BorderGlow) ── */
+.intern-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+  background: rgba(10, 0, 0, 0.85);
+  border: 1px solid rgba(220, 57, 70, 0.3);
+  border-radius: 16px;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  /* Ensure the card itself clips to its border-radius */
+  overflow: hidden;
+}
+
+[data-theme="light"] .intern-card {
+  background: rgba(255, 252, 252, 0.95);
+  border-color: rgba(193, 18, 31, 0.25);
+}
+
+/* ── Info column ── */
+.intern-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Label */
+.intern-label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 0.9vw, 0.68rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+}
+
+/* Title */
+.intern-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.3rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text);
+  margin: 0;
+}
+
+/* Org */
+.intern-org {
+  font-size: clamp(0.82rem, 1.2vw, 0.95rem);
+  color: #a0a0a0;
+  margin: 0;
+}
+
+[data-theme="light"] .intern-org {
+  color: #555;
+}
+
+/* Description */
+.intern-desc {
+  font-size: clamp(0.82rem, 1.15vw, 0.9rem);
+  line-height: 1.7;
+  color: var(--text-muted);
+  margin: 0;
+  max-width: 60ch;
+}
+
+/* Details list */
+.intern-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+}
+
+.intern-detail-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.intern-detail-label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.85vw, 0.7rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  flex-shrink: 0;
+  min-width: 9rem;
+}
+
+.intern-detail-value {
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 0.9vw, 0.78rem);
+  color: var(--text);
+  margin: 0;
+}
+
+/* ── Certificate column ── */
+.intern-cert-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Clickable certificate button — reset all browser button styles */
+.intern-cert-btn {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+
+.intern-cert-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intern-cert-btn:hover { transform: scale(1.015); }
+}
+
+/* Image container */
+.intern-cert-img-wrap {
+  position: relative;
+  width: 100%;
+  /* Preserve landscape aspect ratio of a typical A4-landscape certificate */
+  aspect-ratio: 4 / 3;
+  background: #0a0505;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(220, 57, 70, 0.2);
+}
+
+[data-theme="light"] .intern-cert-img-wrap {
+  background: #f5f0f0;
+}
+
+/* Hint text */
+.intern-cert-hint {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* ── Modal ── */
+.intern-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: intern-fade-in 0.2s ease forwards;
+}
+
+@keyframes intern-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.intern-modal-panel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid rgba(220, 57, 70, 0.3);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-width: min(1000px, 94vw);
+  max-height: 92dvh;
+  width: 100%;
+  animation: intern-panel-in 0.26s cubic-bezier(0.34, 1.26, 0.64, 1) forwards;
+}
+
+@keyframes intern-panel-in {
+  from { opacity: 0; transform: scale(0.94) translateY(14px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.intern-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.intern-modal-close:hover,
+.intern-modal-close:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+.intern-modal-img-wrap {
+  position: relative;
+  width: 100%;
+  /* Flexible height — image fills with contain so full cert is visible */
+  flex: 1 1 auto;
+  min-height: 60dvh;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+/* ── Responsive ── */
+@media (max-width: 767px) {
+  .intern-card {
+    grid-template-columns: 1fr;
+  }
+
+  .intern-cert-col {
+    order: -1; /* image first on mobile */
+  }
+
+  .intern-detail-label {
+    min-width: 7.5rem;
+  }
+
+  .intern-modal-img-wrap {
+    min-height: 50dvh;
+  }
+}
+
+/* ── Reduced motion — heading chars stay fully visible ── */
+@media (prefers-reduced-motion: reduce) {
+  .intern-laser-line { display: none; }
+  .intern-char       { opacity: 1 !important; text-shadow: none !important; }
+  .intern-modal-overlay,
+  .intern-modal-panel { animation: none; }
+  .intern-cert-btn { transition: none; }
+}
