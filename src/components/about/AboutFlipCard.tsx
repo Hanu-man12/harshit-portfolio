@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
+import gsap from 'gsap';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 
 // ─── Floating panel animation ─────────────────────────────────────────────────
@@ -32,13 +33,19 @@ const BLOCKS = [
   },
 ];
 
+// Bottom details — rendered as `BCA STUDENT · 2023–2027 · KOLKATA, INDIA`.
+const DETAILS = ['BCA STUDENT', '2023–2027', 'KOLKATA, INDIA'];
+
+// Total length of one reveal cycle, including the hold between cycles.
+const REVEAL_CYCLE_SECONDS = 5;
+// The card flip transition takes 0.7s — start the reveal once it completes.
+const FLIP_DURATION_SECONDS = 0.7;
+
 export default function AboutFlipCard() {
   const reduced = useReducedMotion();
 
   // ── Flip state ─────────────────────────────────────────────────────────────
   const [flipped, setFlipped] = useState(false);
-  // Track whether the back face was just revealed (to trigger stagger)
-  const [backVisible, setBackVisible] = useState(false);
   // Mobile detection (hover: none means touch-primary device)
   const [isMobile, setIsMobile] = useState(false);
 
@@ -49,17 +56,6 @@ export default function AboutFlipCard() {
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
   }, []);
-
-  // Track flip → backVisible for stagger trigger
-  useEffect(() => {
-    if (flipped) {
-      // Delay slightly so flip transition has started
-      const id = setTimeout(() => setBackVisible(true), 350);
-      return () => clearTimeout(id);
-    } else {
-      setBackVisible(false);
-    }
-  }, [flipped]);
 
   // ── Scroll entrance ────────────────────────────────────────────────────────
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -81,6 +77,145 @@ export default function AboutFlipCard() {
     obs.observe(el);
     return () => obs.disconnect();
   }, [reduced]);
+
+  // ── Back-face reveal refs ──────────────────────────────────────────────────
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const dividerRef = useRef<HTMLDivElement>(null);
+  const colRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const midDividerRef = useRef<HTMLDivElement>(null);
+  const thirdRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const revealTlRef = useRef<gsap.core.Timeline | null>(null);
+
+  // ── Back-face reveal — fresh 5s repeating cycle while the card is open ────
+  // The flip state is the single source of truth: opening builds one repeating
+  // GSAP timeline, closing kills it immediately and resets the hidden state.
+  useEffect(() => {
+    const heading = headingRef.current;
+    const divider = dividerRef.current;
+    const colA = colRefs.current[0] ?? null;
+    const colB = colRefs.current[1] ?? null;
+    const midDivider = midDividerRef.current;
+    const third = thirdRef.current;
+    const details = detailsRef.current;
+
+    const wipeTargets = [heading, divider].filter(Boolean) as HTMLElement[];
+    const fadeTargets = [colA, colB, midDivider, third, details].filter(
+      Boolean
+    ) as HTMLElement[];
+    const allTargets = [...wipeTargets, ...fadeTargets];
+
+    const setHidden = () => {
+      if (heading) {
+        gsap.set(heading, { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' });
+      }
+      if (divider) {
+        gsap.set(divider, { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' });
+      }
+      fadeTargets.forEach((el) => {
+        gsap.set(el, { opacity: 0, y: 18, clearProps: 'scaleX,clipPath' });
+      });
+    };
+
+    // Shared teardown — kills the repeating loop and any stray tweens.
+    const killReveal = () => {
+      revealTlRef.current?.kill();
+      revealTlRef.current = null;
+      if (allTargets.length) gsap.killTweensOf(allTargets);
+    };
+
+    if (reduced) {
+      // Static content — no reveal animation, nothing left running.
+      killReveal();
+      gsap.set(allTargets, { clearProps: 'all' });
+      return killReveal;
+    }
+
+    if (!flipped) {
+      killReveal();
+      setHidden();
+      return killReveal;
+    }
+
+    // Card is open — build one repeating reveal timeline (fresh restart each
+    // cycle via fromTo tweens; repeatDelay pads the cycle to exactly 5s).
+    const tl = gsap.timeline({
+      delay: FLIP_DURATION_SECONDS,
+      repeat: -1,
+    });
+
+    // 1 — heading mask wipe (left → right) + subtle fade
+    if (heading) {
+      tl.fromTo(
+        heading,
+        { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
+        { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.out' },
+        0
+      );
+    }
+    // 2 — divider + centre diamond reveal
+    if (divider) {
+      tl.fromTo(
+        divider,
+        { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
+        { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power2.out' },
+        0.9
+      );
+    }
+    // 3 — MY JOURNEY + WHAT DRIVES ME, staggered
+    if (colA) {
+      tl.fromTo(
+        colA,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+        1.4
+      );
+    }
+    if (colB) {
+      tl.fromTo(
+        colB,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+        1.6
+      );
+    }
+    // 4 — subtle divider, then BEYOND TECHNOLOGY
+    if (midDivider) {
+      tl.fromTo(
+        midDivider,
+        { opacity: 0, scaleX: 0 },
+        { opacity: 1, scaleX: 1, transformOrigin: 'left center', duration: 0.4, ease: 'power2.out' },
+        2.2
+      );
+    }
+    if (third) {
+      tl.fromTo(
+        third,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+        2.35
+      );
+    }
+    // 5 — bottom details, subtle final reveal
+    if (details) {
+      tl.fromTo(
+        details,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: 'power2.out' },
+        2.9
+      );
+    }
+
+    // Pad the hold between cycles so one full cycle lasts exactly 5 seconds.
+    tl.repeatDelay(Math.max(0, REVEAL_CYCLE_SECONDS - tl.duration()));
+
+    revealTlRef.current = tl;
+
+    return () => {
+      killReveal();
+      setHidden();
+    };
+  }, [flipped, reduced]);
 
   // ── Interaction handlers ───────────────────────────────────────────────────
   const handleMouseEnter = useCallback(() => {
@@ -119,6 +254,41 @@ export default function AboutFlipCard() {
   const backPointer: React.CSSProperties['pointerEvents'] = reduced
     ? (flipped ? 'auto' : 'none')
     : 'auto';
+
+  // ── Back-face block renderer (label + paragraph) ────────────────────────────
+  const renderBlock = (
+    block: (typeof BLOCKS)[number],
+    ref?: (el: HTMLDivElement | null) => void
+  ) => (
+    <div ref={ref}>
+      {/* Block label — small uppercase crimson */}
+      <p
+        style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'clamp(0.52rem, 0.75vw, 0.62rem)',
+          color: '#e63946',
+          letterSpacing: '0.16em',
+          textTransform: 'uppercase',
+          fontWeight: 600,
+          margin: '0 0 clamp(4px,0.6vw,7px) 0',
+        }}
+      >
+        {block.num} — {block.label}
+      </p>
+      {/* Block text */}
+      <p
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 'clamp(0.75rem, 1.2vw, 0.88rem)',
+          lineHeight: 1.65,
+          color: 'var(--text-muted, #888)',
+          margin: 0,
+        }}
+      >
+        {block.text}
+      </p>
+    </div>
+  );
 
   return (
     <>
@@ -182,14 +352,18 @@ export default function AboutFlipCard() {
                     '0 8px 40px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px rgba(220,57,70,0.12)',
                 }}
               >
-                {/* Full-bleed image */}
-                <div className="relative w-full h-full" style={{ minHeight: 'inherit' }}>
+                {/* Image bed — black fill so `contain` letterboxing reads as
+                    part of the card instead of cropping the portrait. */}
+                <div
+                  className="relative w-full h-full"
+                  style={{ minHeight: 'inherit', background: '#000' }}
+                >
                   <Image
                     src="/images/about/harshit-shaw-about.png"
                     alt="Harshit Shaw — professional photo"
                     fill
-                    className="object-cover"
-                    style={{ objectPosition: 'center top' }}
+                    className="object-contain"
+                    style={{ objectPosition: 'center center' }}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1200px"
                     priority
                   />
@@ -323,130 +497,69 @@ export default function AboutFlipCard() {
                   className="flex flex-col h-full"
                   style={{
                     padding: 'clamp(20px,3vw,40px) clamp(20px,4vw,48px)',
-                    gap: 'clamp(16px,2.5vw,28px)',
+                    gap: 'clamp(14px,2vw,22px)',
                     overflowY: 'auto',
                   }}
                 >
-                  {/* Heading */}
-                  <div>
-                    <h2
-                      style={{
-                        fontFamily: 'Georgia, "Times New Roman", serif',
-                        fontSize: 'clamp(1.6rem, 4.5vw, 3.5rem)',
-                        fontWeight: 600,
-                        letterSpacing: '0.055em',
-                        textTransform: 'uppercase',
-                        margin: 0,
-                        color: 'var(--text, #f0f0f0)',
-                        lineHeight: 1,
-                      }}
-                    >
-                      ABOUT{' '}
-                      <span style={{ color: '#e63946' }}>ME</span>
+                  {/* ── Centred heading + divider/diamond ── */}
+                  <div style={{ textAlign: 'center' }}>
+                    <h2 ref={headingRef} className="about-back-heading" aria-label="About Me">
+                      <span className="about-heading-white">ABOUT&nbsp;</span>
+                      <span className="about-heading-crimson">ME</span>
                     </h2>
-                    {/* Divider */}
                     <div
+                      ref={dividerRef}
+                      className="about-divider-row"
                       aria-hidden="true"
-                      style={{
-                        marginTop: 'clamp(8px,1.2vw,14px)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        maxWidth: '24rem',
-                      }}
                     >
-                      <div
-                        style={{
-                          flex: 1,
-                          height: '1px',
-                          background:
-                            'linear-gradient(90deg, rgba(230,57,70,0.7), transparent)',
-                        }}
-                      />
-                      <div
-                        style={{
-                          width: '7px',
-                          height: '7px',
-                          background: '#e63946',
-                          transform: 'rotate(45deg)',
-                          flexShrink: 0,
-                          boxShadow: '0 0 6px 2px rgba(230,57,70,0.5)',
-                        }}
-                      />
+                      <div className="about-divider-line" />
+                      <div className="about-divider-diamond" />
+                      <div className="about-divider-line" />
                     </div>
                   </div>
 
-                  {/* Content blocks — staggered reveal */}
+                  {/* ── Row 1 — two side-by-side columns ── */}
                   <div
-                    className="flex flex-col"
-                    style={{ gap: 'clamp(12px,2vw,20px)', flex: 1 }}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns:
+                        'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                      columnGap: 'clamp(16px,3vw,36px)',
+                      rowGap: 'clamp(14px,2vw,20px)',
+                    }}
                   >
-                    {BLOCKS.map((block, i) => (
-                      <div
-                        key={block.num}
-                        style={{
-                          opacity: (backVisible || reduced) ? 1 : 0,
-                          transform: (backVisible || reduced) ? 'translateY(0)' : 'translateY(16px)',
-                          transition: reduced
-                            ? 'none'
-                            : `opacity 0.45s ease ${i * 0.1}s, transform 0.45s ease ${i * 0.1}s`,
-                        }}
-                      >
-                        {/* Block header */}
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'clamp(6px, 1vw, 10px)',
-                            marginBottom: 'clamp(4px,0.6vw,7px)',
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: 'clamp(0.52rem, 0.75vw, 0.62rem)',
-                              color: '#e63946',
-                              letterSpacing: '0.12em',
-                              fontWeight: 600,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {block.num}
-                          </span>
-                          <span
-                            style={{
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: 'clamp(0.52rem, 0.75vw, 0.62rem)',
-                              color: '#e63946',
-                              letterSpacing: '0.16em',
-                              textTransform: 'uppercase',
-                              fontWeight: 600,
-                            }}
-                          >
-                            {block.label}
-                          </span>
-                        </div>
-                        {/* Block text */}
-                        <p
-                          style={{
-                            fontFamily: 'var(--font-body)',
-                            fontSize: 'clamp(0.75rem, 1.2vw, 0.88rem)',
-                            lineHeight: 1.65,
-                            color: 'var(--text-muted, #888)',
-                            margin: 0,
-                          }}
-                        >
-                          {block.text}
-                        </p>
+                    {BLOCKS.slice(0, 2).map((block, i) => (
+                      <div key={block.num} style={{ gridColumn: 'span 1' }}>
+                        {renderBlock(block, (el) => {
+                          colRefs.current[i] = el;
+                        })}
                       </div>
                     ))}
                   </div>
 
-                  {/* Details row */}
+                  {/* ── Subtle divider between rows ── */}
                   <div
+                    ref={midDividerRef}
+                    aria-hidden="true"
+                    style={{
+                      height: '1px',
+                      background:
+                        'linear-gradient(90deg, rgba(230,57,70,0.4), rgba(230,57,70,0.12), rgba(230,57,70,0.4))',
+                    }}
+                  />
+
+                  {/* ── Row 2 — full-width block ── */}
+                  {renderBlock(BLOCKS[2], (el) => {
+                    thirdRef.current = el;
+                  })}
+
+                  {/* ── Bottom details ── */}
+                  <div
+                    ref={detailsRef}
                     style={{
                       display: 'flex',
                       flexWrap: 'wrap',
+                      justifyContent: 'center',
                       gap: 'clamp(4px,0.6vw,8px) clamp(10px,1.5vw,16px)',
                       alignItems: 'center',
                       paddingTop: 'clamp(8px,1vw,14px)',
@@ -454,18 +567,31 @@ export default function AboutFlipCard() {
                       marginTop: 'auto',
                     }}
                   >
-                    {['BCA Student', '2023–2027', 'Kolkata, India'].map((item) => (
-                      <span
-                        key={item}
-                        style={{
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 'clamp(0.5rem, 0.7vw, 0.6rem)',
-                          letterSpacing: '0.14em',
-                          textTransform: 'uppercase',
-                          color: 'var(--text-muted, #666)',
-                        }}
-                      >
-                        {item}
+                    {DETAILS.map((item, i) => (
+                      <span key={item} style={{ display: 'inline-flex', alignItems: 'center', gap: 'inherit' }}>
+                        <span
+                          style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: 'clamp(0.5rem, 0.7vw, 0.6rem)',
+                            letterSpacing: '0.14em',
+                            textTransform: 'uppercase',
+                            color: 'var(--text-muted, #666)',
+                          }}
+                        >
+                          {item}
+                        </span>
+                        {i < DETAILS.length - 1 && (
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: 'clamp(0.5rem, 0.7vw, 0.6rem)',
+                              color: '#e63946',
+                            }}
+                          >
+                            ·
+                          </span>
+                        )}
                       </span>
                     ))}
                   </div>

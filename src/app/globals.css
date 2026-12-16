@@ -1781,3 +1781,104 @@ body {
   outline: 2px solid #dc143c;
   outline-offset: 2px;
 }
+
+/* -------------------------------------------------------------------------------
+   ABOUT FLIP CARD — back-face heading, divider + diamond (about- prefix, scoped)
+   Copies the cert-heading / cert-divider visual system; shared classes untouched.
+   ------------------------------------------------------------------------------- */
+.about-back-heading {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  max-width: 100%;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin: 0 auto clamp(6px, 1vw, 10px);
+  filter: drop-shadow(0 2px 24px rgba(180,0,20,0.22));
+}
+
+/* Silver/white left portion — static base of the cert-heading-white treatment */
+.about-heading-white {
+  color: #f0eeee;
+  text-shadow:
+    0 0 40px rgba(220,220,220,0.12),
+    0 2px 8px rgba(0,0,0,0.6);
+}
+
+/* Crimson-gradient right portion */
+.about-heading-crimson {
+  background: linear-gradient(100deg, #e7e1e1 0%, #e8b7bb 34%, #d02b38 72%, #a90a1d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 18px rgba(200,40,46,0.35));
+}
+
+/* Thin divider + centre diamond — cert-divider-row pattern, spanning content width */
+.about-divider-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto;
+}
+.about-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(220,57,70,0.7), transparent);
+}
+.about-divider-diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  margin: 0 10px;
+  box-shadow:
+    0 0 6px 2px var(--accent),
+    0 0 14px 4px rgba(220,57,70,0.5);
+}
+
+/* The back face always sits on var(--surface), so mirror the light-theme
+   heading/divider variants used by the shared cert- classes. */
+[data-theme="light"] .about-heading-white {
+  color: #37363a;
+  background-image: linear-gradient(105deg, #37363a 0%, #77767c 22%, #45444a 44%, #ffffff 50%, #45444a 56%, #85848a 78%, #37363a 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.24);
+}
+[data-theme="light"] .about-heading-crimson {
+  background: linear-gradient(100deg, #a40c20 0%, #8a091b 48%, #650514 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="light"] .about-divider-line {
+  background: linear-gradient(90deg, transparent, rgba(145,15,31,0.72), transparent);
+}
+[data-theme="light"] .about-divider-diamond {
+  background: #a30d22;
+  box-shadow: 0 0 5px 1px rgba(163,13,34,0.55), 0 0 12px 3px rgba(163,13,34,0.22);
+}
+
+/* Reduced motion — back-face reveal targets stay statically visible */
+@media (prefers-reduced-motion: reduce) {
+  .about-back-heading,
+  .about-divider-row,
+  .about-heading-white,
+  .about-heading-crimson {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
