@@ -1887,3 +1887,32 @@ body {
     clip-path: none !important;
   }
 }
+
+/* ── About block label + body text — responsive typography ── */
+/* Label: desktop matches body text size, mobile uses smaller original size */
+.about-block-label {
+  font-family: var(--font-mono);
+  color: #e63946;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: clamp(0.52rem, 0.75vw, 0.62rem);
+  margin: 0 0 clamp(4px, 0.6vw, 7px) 0;
+}
+/* Body text: mobile uses original pre-1.5x size */
+.about-block-text {
+  font-family: var(--font-body);
+  line-height: 1.6;
+  color: var(--text-muted, #888);
+  margin: 0;
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+}
+/* Desktop: label and body both use 1.5x size */
+@media (min-width: 768px) {
+  .about-block-label {
+    font-size: clamp(1.3125rem, 1.8vw, 1.5rem);
+  }
+  .about-block-text {
+    font-size: clamp(1.3125rem, 1.8vw, 1.5rem);
+  }
+}

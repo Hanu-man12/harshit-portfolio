@@ -81,6 +81,7 @@ export default function AboutFlipCard() {
   // ── Back-face reveal refs ──────────────────────────────────────────────────
   const headingRef = useRef<HTMLHeadingElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
+  const diamondRef = useRef<HTMLDivElement>(null);
   const colRefs = useRef<(HTMLDivElement | null)[]>([]);
   const midDividerRef = useRef<HTMLDivElement>(null);
   const thirdRef = useRef<HTMLDivElement>(null);
@@ -165,13 +166,23 @@ export default function AboutFlipCard() {
         0
       );
 
-      // 2 — divider + centre diamond reveal
+      // 2 — divider lines reveal (clipPath), diamond fades in separately
       if (divider) {
         tl.fromTo(
           divider,
           { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
           { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power2.out' },
           0.9
+        );
+      }
+      // Diamond animates with opacity only (clipPath on a rotated element distorts the shape)
+      const diamond = diamondRef.current;
+      if (diamond) {
+        tl.fromTo(
+          diamond,
+          { opacity: 0, scale: 0 },
+          { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' },
+          1.1
         );
       }
       // 3 — MY JOURNEY + WHAT DRIVES ME, staggered
@@ -262,30 +273,12 @@ export default function AboutFlipCard() {
     ref?: (el: HTMLDivElement | null) => void
   ) => (
     <div ref={ref}>
-      {/* Block label — small uppercase crimson */}
-      <p
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 'clamp(0.52rem, 0.75vw, 0.62rem)',
-          color: '#e63946',
-          letterSpacing: '0.16em',
-          textTransform: 'uppercase',
-          fontWeight: 600,
-          margin: '0 0 clamp(4px,0.6vw,7px) 0',
-        }}
-      >
+      {/* Block label — uppercase crimson, desktop matches body text size */}
+      <p className="about-block-label">
         {block.num} — {block.label}
       </p>
-      {/* Block text */}
-      <p
-        style={{
-          fontFamily: 'var(--font-body)',
-          fontSize: 'clamp(1.3125rem, 1.8vw, 1.5rem)',
-          lineHeight: 1.6,
-          color: 'var(--text-muted, #888)',
-          margin: 0,
-        }}
-      >
+      {/* Block text — desktop 1.5x, mobile original size */}
+      <p className="about-block-text">
         {block.text}
       </p>
     </div>
@@ -513,7 +506,7 @@ export default function AboutFlipCard() {
                       aria-hidden="true"
                     >
                       <div className="about-divider-line" />
-                      <div className="about-divider-diamond" />
+                      <div ref={diamondRef} className="about-divider-diamond" />
                       <div className="about-divider-line" />
                     </div>
                   </div>
