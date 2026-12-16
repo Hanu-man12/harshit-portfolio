@@ -1,202 +1,208 @@
 'use client';
 
 import { useRef, useCallback, useEffect } from 'react';
+import './BorderGlow.css';
+
+function parseHSL(hslStr: string) {
+  const match = hslStr.match(/([\d.]+)\s*([\d.]+)%?\s*([\d.]+)%?/);
+  if (!match) return { h: 40, s: 80, l: 80 };
+  return { h: parseFloat(match[1]), s: parseFloat(match[2]), l: parseFloat(match[3]) };
+}
+
+function buildGlowVars(glowColor: string, intensity: number): Record<string, string> {
+  const { h, s, l } = parseHSL(glowColor);
+  const base = `${h}deg ${s}% ${l}%`;
+  const opacities = [100, 60, 50, 40, 30, 20, 10];
+  const keys = ['', '-60', '-50', '-40', '-30', '-20', '-10'];
+  const vars: Record<string, string> = {};
+  for (let i = 0; i < opacities.length; i++) {
+    vars[`--glow-color${keys[i]}`] = `hsl(${base} / ${Math.min(opacities[i] * intensity, 100)}%)`;
+  }
+  return vars;
+}
+
+const GRADIENT_POSITIONS = ['80% 55%', '69% 34%', '8% 6%', '41% 38%', '86% 85%', '82% 18%', '51% 4%'];
+const GRADIENT_KEYS = ['--gradient-one', '--gradient-two', '--gradient-three', '--gradient-four', '--gradient-five', '--gradient-six', '--gradient-seven'];
+const COLOR_MAP = [0, 1, 2, 0, 1, 2, 1];
+
+function buildGradientVars(colors: string[]): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (let i = 0; i < 7; i++) {
+    const c = colors[Math.min(COLOR_MAP[i], colors.length - 1)];
+    vars[GRADIENT_KEYS[i]] = `radial-gradient(at ${GRADIENT_POSITIONS[i]}, ${c} 0px, transparent 50%)`;
+  }
+  vars['--gradient-base'] = `linear-gradient(${colors[0]} 0 100%)`;
+  return vars;
+}
+
+function isLightColor(color: string): boolean {
+  const value = color.trim().replace('#', '');
+  if (!/^[\da-f]{3}([\da-f]{3})?$/i.test(value)) return false;
+  const hex = value.length === 3 ? value.split('').map(char => char + char).join('') : value;
+  const red   = parseInt(hex.slice(0, 2), 16);
+  const green = parseInt(hex.slice(2, 4), 16);
+  const blue  = parseInt(hex.slice(4, 6), 16);
+  return red * 0.2126 + green * 0.7152 + blue * 0.0722 > 180;
+}
+
+function easeOutCubic(x: number): number { return 1 - Math.pow(1 - x, 3); }
+function easeInCubic(x: number): number  { return x * x * x; }
+
+interface AnimateValueOptions {
+  start?: number;
+  end?: number;
+  duration?: number;
+  delay?: number;
+  ease?: (x: number) => number;
+  onUpdate: (v: number) => void;
+  onEnd?: () => void;
+}
+
+function animateValue({ start = 0, end = 100, duration = 1000, delay = 0, ease = easeOutCubic, onUpdate, onEnd }: AnimateValueOptions): () => void {
+  const t0 = performance.now() + delay;
+  let frame = 0;
+  function tick() {
+    const elapsed = performance.now() - t0;
+    const t = Math.min(elapsed / duration, 1);
+    onUpdate(start + (end - start) * ease(t));
+    if (t < 1) frame = requestAnimationFrame(tick);
+    else if (onEnd) onEnd();
+  }
+  const timer = setTimeout(() => {
+    frame = requestAnimationFrame(tick);
+  }, delay);
+  return () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  };
+}
 
 interface BorderGlowProps {
   children: React.ReactNode;
   className?: string;
-  glowColor?: string;        // HSL-like "h s% l%" e.g. "350 85% 60%"
-  glowRadius?: number;       // px, default 36
-  glowIntensity?: number;    // 0–1, default 1
-  coneSpread?: number;       // degrees, default 25
-  edgeSensitivity?: number;  // px from edge to activate, default 30
-  borderRadius?: string;     // CSS value, default "16px"
-  backgroundColor?: string;  // CSS value, default "transparent"
-  fillOpacity?: number;      // 0–1, default 0.3
-  colors?: string[];         // hex array for the glow gradient
-  animated?: boolean;        // auto-animate without mouse, default false
+  edgeSensitivity?: number;
+  glowColor?: string;
+  backgroundColor?: string;
+  borderRadius?: number;
+  glowRadius?: number;
+  glowIntensity?: number;
+  coneSpread?: number;
+  animated?: boolean;
+  colors?: string[];
+  fillOpacity?: number;
 }
 
-const DEFAULT_COLORS = ['#DC143C', '#8B0000', '#FF304F', '#C1121F', '#E63946'];
-
-/**
- * BorderGlow — renders a cone-shaped crimson glow that follows the pointer
- * along any of the card's four edges. No external dependencies.
- *
- * The outer wrapper has position:relative; overflow:hidden so the gradient
- * clips to the card shape. The inner content wrapper has overflow:visible
- * so tall children (images, etc.) are not hidden.
- */
-export default function BorderGlow({
+const BorderGlow = ({
   children,
   className = '',
-  glowColor = '350 85% 60%',
-  glowRadius = 36,
-  glowIntensity = 1,
-  coneSpread = 25,
   edgeSensitivity = 30,
-  borderRadius = '16px',
-  backgroundColor = 'transparent',
-  fillOpacity = 0.3,
-  colors = DEFAULT_COLORS,
+  glowColor = '40 80 80',
+  backgroundColor = '#120F17',
+  borderRadius = 28,
+  glowRadius = 40,
+  glowIntensity = 1.0,
+  coneSpread = 25,
   animated = false,
-}: BorderGlowProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const glowRef    = useRef<HTMLDivElement>(null);
-  const rafRef     = useRef<number | null>(null);
-  const animRef    = useRef<number | null>(null);
-  const angleRef   = useRef<number>(0);
+  colors = ['#DC143C', '#A30D25', '#FF334F'],
+  fillOpacity = 0.5,
+}: BorderGlowProps) => {
+  const cardRef = useRef<HTMLDivElement>(null);
 
-  // Build a conic gradient string centred at (cx, cy) with the given angle
-  const buildGradient = useCallback(
-    (cx: number, cy: number, pct: number): string => {
-      const half  = coneSpread;
-      const c0    = colors[0] ?? DEFAULT_COLORS[0];
-      const c1    = colors[Math.floor(colors.length / 2)] ?? DEFAULT_COLORS[2];
-      const c2    = colors[colors.length - 1] ?? DEFAULT_COLORS[4];
-      const alpha = (fillOpacity * pct * glowIntensity).toFixed(3);
-
-      // Radial glow at the nearest edge point
-      const radial = `radial-gradient(${glowRadius * 2}px ${glowRadius}px at ${cx}px ${cy}px, ${c1}${Math.round(parseFloat(alpha) * 255).toString(16).padStart(2, '0')} 0%, transparent 100%)`;
-
-      // Conic glow centred on the same point, spread ±half degrees
-      const deg   = angleRef.current;
-      const start = deg - half;
-      const end   = deg + half;
-      const conic = `conic-gradient(from ${start}deg at ${cx}px ${cy}px, transparent 0deg, ${c0}${Math.round(parseFloat(alpha) * 0.6 * 255).toString(16).padStart(2, '0')} ${half}deg, ${c2}${Math.round(parseFloat(alpha) * 255).toString(16).padStart(2, '0')} ${half}deg, ${c0}${Math.round(parseFloat(alpha) * 0.6 * 255).toString(16).padStart(2, '0')} ${half * 2}deg, transparent ${half * 2}deg)`;
-
-      return `${radial}, ${conic}`;
-    },
-    [colors, coneSpread, fillOpacity, glowIntensity, glowRadius],
-  );
-
-  // Auto-animation (animated=true)
-  useEffect(() => {
-    if (!animated) return;
-    const glow   = glowRef.current;
-    const wrap   = wrapperRef.current;
-    if (!glow || !wrap) return;
-
-    let t = 0;
-    function tick() {
-      t += 0.012;
-      const w   = wrap!.offsetWidth;
-      const h   = wrap!.offsetHeight;
-      const cx  = w / 2 + Math.cos(t) * (w / 2 - edgeSensitivity);
-      const cy  = h / 2 + Math.sin(t) * (h / 2 - edgeSensitivity);
-      angleRef.current = (t * (180 / Math.PI)) % 360;
-      glow!.style.background = buildGradient(cx, cy, 1);
-      glow!.style.opacity    = '1';
-      animRef.current = requestAnimationFrame(tick);
-    }
-
-    animRef.current = requestAnimationFrame(tick);
-    return () => {
-      if (animRef.current !== null) cancelAnimationFrame(animRef.current);
-    };
-  }, [animated, buildGradient, edgeSensitivity]);
-
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (animated) return;
-      const wrap = wrapperRef.current;
-      const glow = glowRef.current;
-      if (!wrap || !glow) return;
-
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-
-      rafRef.current = requestAnimationFrame(() => {
-        const rect = wrap.getBoundingClientRect();
-        const mx   = e.clientX - rect.left;
-        const my   = e.clientY - rect.top;
-        const w    = rect.width;
-        const h    = rect.height;
-
-        // Distance from each edge
-        const dLeft   = mx;
-        const dRight  = w - mx;
-        const dTop    = my;
-        const dBottom = h - my;
-        const minDist = Math.min(dLeft, dRight, dTop, dBottom);
-
-        // Proximity factor — fades in as cursor approaches an edge
-        const pct = Math.max(0, 1 - minDist / (edgeSensitivity * 2));
-        if (pct === 0) {
-          glow.style.opacity = '0';
-          return;
-        }
-
-        // Snap glow centre to the nearest edge midpoint
-        let cx = mx;
-        let cy = my;
-        let angle = 0;
-
-        if (minDist === dLeft) {
-          cx    = 0;
-          cy    = my;
-          angle = 180;
-        } else if (minDist === dRight) {
-          cx    = w;
-          cy    = my;
-          angle = 0;
-        } else if (minDist === dTop) {
-          cx    = mx;
-          cy    = 0;
-          angle = 90;
-        } else {
-          cx    = mx;
-          cy    = h;
-          angle = 270;
-        }
-
-        angleRef.current       = angle;
-        glow.style.opacity     = String(pct);
-        glow.style.background  = buildGradient(cx, cy, pct);
-      });
-    },
-    [animated, buildGradient, edgeSensitivity],
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    const glow = glowRef.current;
-    if (!glow) return;
-    glow.style.opacity = '0';
+  const getCenterOfElement = useCallback((el: HTMLDivElement) => {
+    const { width, height } = el.getBoundingClientRect();
+    return [width / 2, height / 2];
   }, []);
+
+  const getEdgeProximity = useCallback((el: HTMLDivElement, x: number, y: number) => {
+    const [cx, cy] = getCenterOfElement(el);
+    const dx = x - cx;
+    const dy = y - cy;
+    let kx = Infinity;
+    let ky = Infinity;
+    if (dx !== 0) kx = cx / Math.abs(dx);
+    if (dy !== 0) ky = cy / Math.abs(dy);
+    return Math.min(Math.max(1 / Math.min(kx, ky), 0), 1);
+  }, [getCenterOfElement]);
+
+  const getCursorAngle = useCallback((el: HTMLDivElement, x: number, y: number) => {
+    const [cx, cy] = getCenterOfElement(el);
+    const dx = x - cx;
+    const dy = y - cy;
+    if (dx === 0 && dy === 0) return 0;
+    const radians = Math.atan2(dy, dx);
+    let degrees = radians * (180 / Math.PI) + 90;
+    if (degrees < 0) degrees += 360;
+    return degrees;
+  }, [getCenterOfElement]);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    const edge  = getEdgeProximity(card, x, y);
+    const angle = getCursorAngle(card, x, y);
+
+    card.style.setProperty('--edge-proximity', `${(edge * 100).toFixed(3)}`);
+    card.style.setProperty('--cursor-angle',   `${angle.toFixed(3)}deg`);
+  }, [getEdgeProximity, getCursorAngle]);
+
+  useEffect(() => {
+    if (!animated || !cardRef.current) return;
+    const card = cardRef.current;
+    const angleStart = 110;
+    const angleEnd   = 465;
+    card.classList.add('sweep-active');
+    card.style.setProperty('--cursor-angle', `${angleStart}deg`);
+
+    const animations = [
+      animateValue({ duration: 500, onUpdate: v => card.style.setProperty('--edge-proximity', String(v)) }),
+      animateValue({ ease: easeInCubic, duration: 1500, end: 50, onUpdate: v => {
+        card.style.setProperty('--cursor-angle', `${(angleEnd - angleStart) * (v / 100) + angleStart}deg`);
+      }}),
+      animateValue({ ease: easeOutCubic, delay: 1500, duration: 2250, start: 50, end: 100, onUpdate: v => {
+        card.style.setProperty('--cursor-angle', `${(angleEnd - angleStart) * (v / 100) + angleStart}deg`);
+      }}),
+      animateValue({ ease: easeInCubic, delay: 2500, duration: 1500, start: 100, end: 0,
+        onUpdate: v => card.style.setProperty('--edge-proximity', String(v)),
+        onEnd: () => card.classList.remove('sweep-active'),
+      }),
+    ];
+
+    return () => {
+      animations.forEach(cancel => cancel());
+      card.classList.remove('sweep-active');
+    };
+  }, [animated]);
+
+  const glowVars   = buildGlowVars(glowColor, glowIntensity);
+  const lightSurface = isLightColor(backgroundColor);
 
   return (
     <div
-      ref={wrapperRef}
-      className={className}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      className={`border-glow-card${lightSurface ? ' border-glow-card--light' : ''} ${className}`}
       style={{
-        position:       'relative',
-        overflow:       'hidden',
-        borderRadius,
-        backgroundColor,
-      }}
+        '--card-bg':          backgroundColor,
+        '--edge-sensitivity': edgeSensitivity,
+        '--border-radius':    `${borderRadius}px`,
+        '--glow-padding':     `${glowRadius}px`,
+        '--cone-spread':      coneSpread,
+        '--fill-opacity':     fillOpacity,
+        ...glowVars,
+        ...buildGradientVars(colors),
+      } as React.CSSProperties}
     >
-      {/* Glow overlay — sits above the border, below the content */}
-      <div
-        ref={glowRef}
-        aria-hidden="true"
-        style={{
-          position:         'absolute',
-          inset:            0,
-          borderRadius,
-          pointerEvents:    'none',
-          opacity:          0,
-          transition:       'opacity 0.25s ease',
-          zIndex:           1,
-          mixBlendMode:     'screen',
-          willChange:       'background, opacity',
-        }}
-      />
-
-      {/* Content wrapper — overflow:visible so images are not clipped */}
-      <div style={{ position: 'relative', zIndex: 2, overflow: 'visible' }}>
+      <span className="edge-light" />
+      <div className="border-glow-inner">
         {children}
       </div>
     </div>
   );
-}
+};
+
+export default BorderGlow;
