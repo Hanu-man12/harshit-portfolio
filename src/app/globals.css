@@ -1791,7 +1791,7 @@ body {
   text-align: center;
   max-width: 100%;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.6rem, 4vw, 3rem);
+  font-size: clamp(1.8rem, 7.2vw, 5.5rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.055em;
@@ -1837,8 +1837,8 @@ body {
   background: linear-gradient(90deg, transparent, rgba(220,57,70,0.7), transparent);
 }
 .about-divider-diamond {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   background: var(--accent);
   transform: rotate(45deg);
   border-radius: 0;

@@ -42,7 +42,7 @@ const CARDS: HackathonCard[] = [
     badge: '6th Position in Voting',
     description:
       'Developed Aether Health, an AI-powered healthcare platform featuring VitalScan, HydroGuard, ClearScript, TrueMeds and LifeLoop. The platform integrates AWS services to deliver innovative healthcare solutions.',
-    image: '/images/achievements/hackathons/aws-aideas.png',
+    image: '/images/achievements/hackathons/aws-aideas.jpeg',
     tag: 'AWS · AI · Healthcare',
   },
   {

@@ -37,7 +37,7 @@ const BLOCKS = [
 const DETAILS = ['BCA STUDENT', '2023–2027', 'KOLKATA, INDIA'];
 
 // Total length of one reveal cycle, including the hold between cycles.
-const REVEAL_CYCLE_SECONDS = 5;
+const REVEAL_CYCLE_SECONDS = 12;
 // The card flip transition takes 0.7s — start the reveal once it completes.
 const FLIP_DURATION_SECONDS = 0.7;
 
@@ -198,9 +198,8 @@ export default function AboutFlipCard() {
         tl.fromTo(details, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 2.9);
       }
 
-      // Pad the hold so total cycle = exactly 5s.
-      // tl.duration() is accurate here — all tweens have been added.
-      tl.repeatDelay(Math.max(0, REVEAL_CYCLE_SECONDS - tl.duration()));
+      // Fixed 12-second pause AFTER each full animation play, before the next repeat.
+      tl.repeatDelay(12);
 
       revealTlRef.current = tl;
 
@@ -281,8 +280,8 @@ export default function AboutFlipCard() {
       <p
         style={{
           fontFamily: 'var(--font-body)',
-          fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
-          lineHeight: 1.65,
+          fontSize: 'clamp(1.3125rem, 1.8vw, 1.5rem)',
+          lineHeight: 1.6,
           color: 'var(--text-muted, #888)',
           margin: 0,
         }}

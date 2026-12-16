@@ -2,7 +2,7 @@ export const projects = [
   {
     slug: "aether-health", title: "Aether Health", tagline: "AI-powered healthcare platform",
     description: "An AI-powered health assistant with five modules: VitalScan, ClearScript, TrueMeds, HydroGuard, and LifeLoop. Built by Team Secret Society and named an AWS AIdeas Hackathon finalist.",
-    tech: ["React","AWS Amplify Gen 2","Amazon Bedrock Nova"], image: "/images/projects/aether-health.png",
+    tech: ["React","AWS Amplify Gen 2","Amazon Bedrock Nova"], image: "/images/projects/aether-health.jpeg",
     repository: "Hanu-man12/aether-health", github: "https://github.com/Hanu-man12/aether-health", live: null, featured: true, visible: true,
   },
   {
