@@ -502,12 +502,12 @@ export default function AboutFlipCard() {
                     </h2>
                     <div
                       ref={dividerRef}
-                      className="about-divider-row"
+                      className="cert-divider-row"
                       aria-hidden="true"
                     >
-                      <div className="about-divider-line" />
-                      <div ref={diamondRef} className="about-divider-diamond" />
-                      <div className="about-divider-line" />
+                      <div className="cert-divider-line" />
+                      <div ref={diamondRef} className="cert-divider-diamond" />
+                      <div className="cert-divider-line" />
                     </div>
                   </div>
 
