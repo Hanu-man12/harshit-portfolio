@@ -29,7 +29,7 @@ const BLOCKS = [
   {
     num: '03',
     label: 'BEYOND TECHNOLOGY',
-    text: "Beyond programming, I enjoy football, exploring emerging technologies, participating in hackathons and contributing to open-source projects. I believe learning goes beyond textbooks, which is why I enjoy experimenting with new tools, working on practical challenges and collaborating on innovative ideas. I'm always curious about how things work and how technology can be used to create meaningful solutions. My goal is to keep learning, building and pushing my technical boundaries with every new experience.",
+    text: "Beyond programming, I enjoy cricket, kabbadi, swimming, music, gym, exploring emerging technologies, participating in hackathons and contributing to open-source projects. I believe learning goes beyond textbooks, which is why I enjoy experimenting with new tools, working on practical challenges and collaborating on innovative ideas. I'm always curious about how things work and how technology can be used to create meaningful solutions. My goal is to keep learning, building and pushing my technical boundaries with every new experience.",
   },
 ];
 
@@ -460,7 +460,7 @@ export default function AboutFlipCard() {
               {/* ════════════════════ BACK FACE ════════════════════ */}
               <div
                 aria-hidden={!flipped}
-                className="absolute inset-0 rounded-[clamp(20px,2vw,28px)] overflow-hidden flex flex-col"
+                className="about-back-face absolute inset-0 rounded-[clamp(20px,2vw,28px)] overflow-hidden flex flex-col"
                 style={{
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
