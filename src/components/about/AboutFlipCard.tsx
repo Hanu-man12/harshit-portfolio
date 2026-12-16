@@ -91,129 +91,131 @@ export default function AboutFlipCard() {
   // The flip state is the single source of truth: opening builds one repeating
   // GSAP timeline, closing kills it immediately and resets the hidden state.
   useEffect(() => {
-    const heading = headingRef.current;
-    const divider = dividerRef.current;
-    const colA = colRefs.current[0] ?? null;
-    const colB = colRefs.current[1] ?? null;
-    const midDivider = midDividerRef.current;
-    const third = thirdRef.current;
-    const details = detailsRef.current;
-
-    const wipeTargets = [heading, divider].filter(Boolean) as HTMLElement[];
-    const fadeTargets = [colA, colB, midDivider, third, details].filter(
-      Boolean
-    ) as HTMLElement[];
-    const allTargets = [...wipeTargets, ...fadeTargets];
-
-    const setHidden = () => {
-      if (heading) {
-        gsap.set(heading, { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' });
-      }
-      if (divider) {
-        gsap.set(divider, { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' });
-      }
-      fadeTargets.forEach((el) => {
-        gsap.set(el, { opacity: 0, y: 18, clearProps: 'scaleX,clipPath' });
-      });
-    };
-
     // Shared teardown — kills the repeating loop and any stray tweens.
     const killReveal = () => {
       revealTlRef.current?.kill();
       revealTlRef.current = null;
-      if (allTargets.length) gsap.killTweensOf(allTargets);
     };
 
     if (reduced) {
-      // Static content — no reveal animation, nothing left running.
       killReveal();
-      gsap.set(allTargets, { clearProps: 'all' });
+      // Static content — clear any residual GSAP props.
+      const all = [
+        headingRef.current, dividerRef.current,
+        ...(colRefs.current.filter(Boolean) as HTMLElement[]),
+        midDividerRef.current, thirdRef.current, detailsRef.current,
+      ].filter(Boolean) as HTMLElement[];
+      if (all.length) gsap.set(all, { clearProps: 'all' });
       return killReveal;
     }
 
     if (!flipped) {
       killReveal();
+      // Reset to hidden so next open starts from clean state.
+      const setHidden = () => {
+        if (headingRef.current)
+          gsap.set(headingRef.current, { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' });
+        if (dividerRef.current)
+          gsap.set(dividerRef.current, { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' });
+        const fades = [
+          ...(colRefs.current.filter(Boolean) as HTMLElement[]),
+          midDividerRef.current, thirdRef.current, detailsRef.current,
+        ].filter(Boolean) as HTMLElement[];
+        fades.forEach(el => gsap.set(el, { opacity: 0, y: 18, clearProps: 'scaleX,clipPath' }));
+      };
       setHidden();
       return killReveal;
     }
 
-    // Card is open — build one repeating reveal timeline (fresh restart each
-    // cycle via fromTo tweens; repeatDelay pads the cycle to exactly 5s).
-    const tl = gsap.timeline({
-      delay: FLIP_DURATION_SECONDS,
-      repeat: -1,
-    });
+    // Card is open — defer one rAF so React has painted the back-face DOM
+    // and all refs are populated before we read them.
+    let rafId: number;
+    rafId = requestAnimationFrame(() => {
+      // Re-read refs inside rAF — guaranteed non-null if back face is mounted.
+      const heading    = headingRef.current;
+      const divider    = dividerRef.current;
+      const colA       = colRefs.current[0] ?? null;
+      const colB       = colRefs.current[1] ?? null;
+      const midDivider = midDividerRef.current;
+      const third      = thirdRef.current;
+      const details    = detailsRef.current;
 
-    // 1 — heading mask wipe (left → right) + subtle fade
-    if (heading) {
+      // Abort silently in dev double-invoke if refs still not ready.
+      if (!heading) return;
+
+      const fadeTargets = [colA, colB, midDivider, third, details].filter(Boolean) as HTMLElement[];
+
+      const tl = gsap.timeline({
+        delay: FLIP_DURATION_SECONDS,
+        repeat: -1,
+      });
+
+      // 1 — heading mask wipe (left → right) + subtle fade
+      // heading is display:block so clip-path works in all browsers.
+      // Pause the CSS shimmer during the wipe, resume after reveal.
+      const whiteSpan = heading.querySelector<HTMLElement>('.about-heading-white');
       tl.fromTo(
         heading,
         { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
-        { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.out' },
+        {
+          opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.out',
+          onStart: () => { if (whiteSpan) whiteSpan.style.animationPlayState = 'paused'; },
+          onComplete: () => { if (whiteSpan) whiteSpan.style.animationPlayState = 'running'; },
+        },
         0
       );
-    }
-    // 2 — divider + centre diamond reveal
-    if (divider) {
-      tl.fromTo(
-        divider,
-        { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
-        { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power2.out' },
-        0.9
-      );
-    }
-    // 3 — MY JOURNEY + WHAT DRIVES ME, staggered
-    if (colA) {
-      tl.fromTo(
-        colA,
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
-        1.4
-      );
-    }
-    if (colB) {
-      tl.fromTo(
-        colB,
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
-        1.6
-      );
-    }
-    // 4 — subtle divider, then BEYOND TECHNOLOGY
-    if (midDivider) {
-      tl.fromTo(
-        midDivider,
-        { opacity: 0, scaleX: 0 },
-        { opacity: 1, scaleX: 1, transformOrigin: 'left center', duration: 0.4, ease: 'power2.out' },
-        2.2
-      );
-    }
-    if (third) {
-      tl.fromTo(
-        third,
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
-        2.35
-      );
-    }
-    // 5 — bottom details, subtle final reveal
-    if (details) {
-      tl.fromTo(
-        details,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.4, ease: 'power2.out' },
-        2.9
-      );
-    }
 
-    // Pad the hold between cycles so one full cycle lasts exactly 5 seconds.
-    tl.repeatDelay(Math.max(0, REVEAL_CYCLE_SECONDS - tl.duration()));
+      // 2 — divider + centre diamond reveal
+      if (divider) {
+        tl.fromTo(
+          divider,
+          { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power2.out' },
+          0.9
+        );
+      }
+      // 3 — MY JOURNEY + WHAT DRIVES ME, staggered
+      if (colA) {
+        tl.fromTo(colA, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 1.4);
+      }
+      if (colB) {
+        tl.fromTo(colB, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 1.6);
+      }
+      // 4 — subtle mid-divider, then BEYOND TECHNOLOGY
+      if (midDivider) {
+        tl.fromTo(
+          midDivider,
+          { opacity: 0, scaleX: 0 },
+          { opacity: 1, scaleX: 1, transformOrigin: 'left center', duration: 0.4, ease: 'power2.out' },
+          2.2
+        );
+      }
+      if (third) {
+        tl.fromTo(third, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 2.35);
+      }
+      // 5 — bottom details, subtle final reveal
+      if (details) {
+        tl.fromTo(details, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' }, 2.9);
+      }
 
-    revealTlRef.current = tl;
+      // Pad the hold so total cycle = exactly 5s.
+      // tl.duration() is accurate here — all tweens have been added.
+      tl.repeatDelay(Math.max(0, REVEAL_CYCLE_SECONDS - tl.duration()));
+
+      revealTlRef.current = tl;
+
+      // Also reset shimmer pause state on each repeat start.
+      tl.eventCallback('onRepeat', () => {
+        if (whiteSpan) whiteSpan.style.animationPlayState = 'paused';
+      });
+    });
 
     return () => {
+      cancelAnimationFrame(rafId);
       killReveal();
-      setHidden();
+      // Reset hidden state for clean next open.
+      if (headingRef.current)
+        gsap.set(headingRef.current, { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' });
     };
   }, [flipped, reduced]);
 

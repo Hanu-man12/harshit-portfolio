@@ -1,5 +1,10 @@
 {
-  "verdict": "APPROVED",
-  "findings": [],
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "`clip-path` on `inline-flex` heading — `.about-back-heading` is `display: inline-flex`; Firefox does not reliably apply `clip-path: inset()` to inline-level elements, so the left-to-right wipe will snap visible instead of animating. Change `.about-back-heading` to `display: block`; parent `text-align: center` preserves centering.",
+    "`repeatDelay` read before refs are confirmed — if any reveal target ref is null when the effect runs, the skipped `fromTo` calls shorten `tl.duration()` and `repeatDelay` over-pads, stretching the cycle silently beyond 5s. Guard with a `requestAnimationFrame` defer or assert all refs non-null before building the timeline.",
+    "`about-heading-white` missing shimmer animation — `cert-heading-white` carries `animation: achievements-silver-sweep 5s ease-in-out infinite`; the scoped copy omits it, so the heading is a static silver block rather than the living sweep seen on other headings. Either add the animation (and pause it during the GSAP wipe) or add a comment explaining the deliberate omission.",
+    "Stale `colRefs` on conditional re-render — the effect captures `colRefs.current[0/1]` once at run time; a theme-triggered re-render while the card is open replaces the DOM nodes without re-running the effect, causing the GSAP timeline to animate detached nodes silently. Use `useLayoutEffect` with a broader dependency or a render-count ref to force re-capture."
+  ],
   "reviewDoc": "d:\\harshit-portfolio\\.agents\\tasks\\about-flipcard\\review.md"
 }

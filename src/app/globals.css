@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 [data-theme="dark"] {
   --bg: #050505;
@@ -423,7 +423,7 @@ body {
    CINEMATIC THEME TRANSITION — View Transitions API
    ═══════════════════════════════════════════════════════════════════════════ */
 /* -------------------------------------------------------------------------------
-   HERO VIEW MY WORK BUTTON � Split Reveal hover
+   HERO VIEW MY WORK BUTTON � Split Reveal hover
    ------------------------------------------------------------------------------- */
 .hero-view-work-btn {
   position: relative;
@@ -1453,7 +1453,7 @@ body {
   margin: 0 auto;
 }
 
-/* Heading � same font stack as cert-heading, centred */
+/* Heading � same font stack as cert-heading, centred */
 .os-heading {
   display: inline-flex;
   gap: 0;
@@ -1470,7 +1470,7 @@ body {
   margin: 0 0 0.6rem;
 }
 
-/* Subtitle � same font family as heading, centred */
+/* Subtitle � same font family as heading, centred */
 .os-subtitle {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(0.72rem, 1.5vw, 0.9rem);
@@ -1492,7 +1492,7 @@ body {
   display: inline-block;
 }
 
-/* Divider row � Achievements-style, centred (reuses cert-divider-line + cert-divider-diamond) */
+/* Divider row � Achievements-style, centred (reuses cert-divider-line + cert-divider-diamond) */
 .os-divider-row {
   display: flex;
   align-items: center;
@@ -1529,7 +1529,7 @@ body {
   animation-play-state: paused;
 }
 
-/* Vertical float � 30px amplitude */
+/* Vertical float � 30px amplitude */
 @keyframes os-float {
   0%, 100% { transform: translateY(0); }
   50%       { transform: translateY(-30px); }
@@ -1596,7 +1596,7 @@ body {
   will-change: clip-path, opacity, transform;
 }
 
-/* Divider row � reuses cert-divider-line + cert-divider-diamond */
+/* Divider row � reuses cert-divider-line + cert-divider-diamond */
 .proj-divider-row {
   display: flex;
   align-items: center;
@@ -1615,7 +1615,7 @@ body {
   gap: 1.5rem;
 }
 
-/* Card wrapper � GSAP animates opacity + translateY */
+/* Card wrapper � GSAP animates opacity + translateY */
 .proj-card-wrap {
   will-change: opacity, transform;
 }
@@ -1718,7 +1718,7 @@ body {
   letter-spacing: 0.04em;
 }
 
-/* External links � View Details removed */
+/* External links � View Details removed */
 .proj-card-links {
   display: flex;
   align-items: center;
@@ -1775,7 +1775,7 @@ body {
 }
 
 /* -------------------------------------------------------------------------------
-   WARPFIELD VARIANT SWITCHER � focus-visible ring
+   WARPFIELD VARIANT SWITCHER � focus-visible ring
    ------------------------------------------------------------------------------- */
 .warpfield-switcher-btn:focus-visible {
   outline: 2px solid #dc143c;
@@ -1783,13 +1783,12 @@ body {
 }
 
 /* -------------------------------------------------------------------------------
-   ABOUT FLIP CARD � back-face heading, divider + diamond (about- prefix, scoped)
+   ABOUT FLIP CARD � back-face heading, divider + diamond (about- prefix, scoped)
    Copies the cert-heading / cert-divider visual system; shared classes untouched.
    ------------------------------------------------------------------------------- */
 .about-back-heading {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
+  display: block;
+  text-align: center;
   max-width: 100%;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(1.6rem, 4vw, 3rem);
@@ -1802,12 +1801,16 @@ body {
   filter: drop-shadow(0 2px 24px rgba(180,0,20,0.22));
 }
 
-/* Silver/white left portion � static base of the cert-heading-white treatment */
+/* Silver/white left portion - matches cert-heading-white incl. shimmer sweep */
 .about-heading-white {
-  color: #f0eeee;
-  text-shadow:
-    0 0 40px rgba(220,220,220,0.12),
-    0 2px 8px rgba(0,0,0,0.6);
+  background-image: linear-gradient(105deg, #c8c5c5 0%, #f8f6f6 22%, #c8c5c5 44%, #ffffff 50%, #c8c5c5 56%, #f8f6f6 78%, #c8c5c5 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  animation: achievements-silver-sweep 5s ease-in-out infinite;
 }
 
 /* Crimson-gradient right portion */
@@ -1820,7 +1823,7 @@ body {
   filter: drop-shadow(0 0 18px rgba(200,40,46,0.35));
 }
 
-/* Thin divider + centre diamond � cert-divider-row pattern, spanning content width */
+/* Thin divider + centre diamond � cert-divider-row pattern, spanning content width */
 .about-divider-row {
   display: flex;
   align-items: center;
@@ -1871,7 +1874,7 @@ body {
   box-shadow: 0 0 5px 1px rgba(163,13,34,0.55), 0 0 12px 3px rgba(163,13,34,0.22);
 }
 
-/* Reduced motion � back-face reveal targets stay statically visible */
+/* Reduced motion � back-face reveal targets stay statically visible */
 @media (prefers-reduced-motion: reduce) {
   .about-back-heading,
   .about-divider-row,
