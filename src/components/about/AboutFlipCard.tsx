@@ -29,7 +29,7 @@ const BLOCKS = [
   {
     num: '03',
     label: 'BEYOND TECHNOLOGY',
-    text: 'Beyond programming, I enjoy football, hackathons, open-source contributions and experimenting with new ideas. I like turning concepts into useful products through hands-on learning.',
+    text: "Beyond programming, I enjoy football, exploring emerging technologies, participating in hackathons and contributing to open-source projects. I believe learning goes beyond textbooks, which is why I enjoy experimenting with new tools, working on practical challenges and collaborating on innovative ideas. I'm always curious about how things work and how technology can be used to create meaningful solutions. My goal is to keep learning, building and pushing my technical boundaries with every new experience.",
   },
 ];
 
@@ -281,7 +281,7 @@ export default function AboutFlipCard() {
       <p
         style={{
           fontFamily: 'var(--font-body)',
-          fontSize: 'clamp(0.75rem, 1.2vw, 0.88rem)',
+          fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
           lineHeight: 1.65,
           color: 'var(--text-muted, #888)',
           margin: 0,
@@ -326,7 +326,7 @@ export default function AboutFlipCard() {
             onKeyDown={handleKeyDown}
             className="relative w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 rounded-[clamp(20px,2vw,28px)]"
             style={{
-              minHeight: 'clamp(360px, 50vw, 585px)',
+              aspectRatio: '1448 / 1086',
               cursor: isMobile ? 'pointer' : 'default',
             }}
           >
@@ -334,7 +334,6 @@ export default function AboutFlipCard() {
             <div
               className="relative w-full h-full"
               style={{
-                minHeight: 'inherit',
                 transformStyle: 'preserve-3d',
                 ...cardInnerStyle,
               }}
@@ -358,7 +357,7 @@ export default function AboutFlipCard() {
                     part of the card instead of cropping the portrait. */}
                 <div
                   className="relative w-full h-full"
-                  style={{ minHeight: 'inherit', background: '#000' }}
+                  style={{ background: '#000' }}
                 >
                   <Image
                     src="/images/about/harshit-shaw-about.png"

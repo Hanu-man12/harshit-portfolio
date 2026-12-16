@@ -1841,11 +1841,13 @@ body {
   height: 8px;
   background: var(--accent);
   transform: rotate(45deg);
+  border-radius: 0;
   flex-shrink: 0;
   margin: 0 10px;
   box-shadow:
     0 0 6px 2px var(--accent),
     0 0 14px 4px rgba(220,57,70,0.5);
+  animation: achievements-diamond-pulse 5s ease-in-out infinite;
 }
 
 /* The back face always sits on var(--surface), so mirror the light-theme
