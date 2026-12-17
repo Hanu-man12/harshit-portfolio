@@ -1,0 +1,15 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "BLOCKER-1",
+      "title": "Icon counter-rotation animation overrides inline positioning transform — orbit icons do not travel the ring circumference",
+      "file": "src/components/skills/SkillsSection.tsx",
+      "lines": "192-210 (icon-wrapper JSX); src/app/globals.css lines 2281-2288 (keyframes)",
+      "evidence": "Each .skills-icon-wrapper receives (1) an inline style transform: rotate(Xdeg) translateX(50%) rotate(-Xdeg) translate(-50%,-50%) to place it on the ring circumference, and (2) a CSS animation (animationName: skills-rotate-cw/ccw) whose keyframes animate transform: rotate(0deg) → rotate(±360deg). Per CSS Cascading Level 4 §6.4, the active animation value wins over all author declarations including inline styles. The animation transform replaces the placement transform at every frame; translateX(50%) is never applied during animation. All icons in every ring cluster at the ring's top:50%/left:50% anchor and spin in place rather than orbiting.",
+      "consequence": "The multi-ring orbit animation is non-functional: no icon travels around any ring path. The core visual feature of this upgrade does not work.",
+      "correction": "Separate rotation from translation so they do not compete on the same CSS property. Option A: change the keyframes to use the standalone CSS `rotate` property (`from { rotate: 0deg } to { rotate: 360deg }`) which is independent of `transform` and does not override the inline placement transform. Option B: use two nested divs per icon — outer div holds only the circumference translate (no animation), inner div carries the counter-rotation animation — fully separating the two concerns."
+    }
+  ],
+  "reviewDoc": "d:\\harshit-portfolio\\.agents\\tasks\\skills-upgrade\\review.md"
+}

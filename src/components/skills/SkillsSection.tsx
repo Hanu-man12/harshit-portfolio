@@ -190,7 +190,7 @@ export default function SkillsSection() {
     const orbitOb = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
-          const els = container.querySelectorAll<HTMLElement>('.skills-ring, .skills-icon-wrapper, .skills-central-orb');
+          const els = container.querySelectorAll<HTMLElement>('.skills-ring, .skills-icon-wrapper, .skills-icon-positioner, .skills-central-orb');
           els.forEach((el) => {
             el.style.animationPlayState = e.isIntersecting ? 'running' : 'paused';
           });
@@ -256,28 +256,34 @@ export default function SkillsSection() {
               {ring.skills.map((skill, idx) => {
                 const angle = (idx / total) * 360;
                 return (
+                  // Outer div: positioned at the circumference angle, stays fixed relative to ring
+                  // Inner div: counter-rotates to cancel ring rotation, keeping icon upright
                   <div
                     key={skill.name}
-                    className="skills-icon-wrapper"
+                    className="skills-icon-positioner"
                     style={{
-                      top: '50%',
-                      left: '50%',
-                      transform: `rotate(${angle}deg) translateX(50%) rotate(-${angle}deg) translate(-50%, -50%)`,
-                      animationName: iconAnimName,
-                      animationDuration: ring.duration,
-                      animationTimingFunction: 'linear',
-                      animationIterationCount: 'infinite',
+                      transform: `rotate(${angle}deg) translateX(50%)`,
                     }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/images/skills/${skill.file}`}
-                      alt={skill.name}
-                      className="skills-icon-img"
-                      width={36}
-                      height={36}
-                    />
-                    <span className="skills-icon-label">{skill.name}</span>
+                    <div
+                      className="skills-icon-wrapper"
+                      style={{
+                        animationName: iconAnimName,
+                        animationDuration: ring.duration,
+                        animationTimingFunction: 'linear',
+                        animationIterationCount: 'infinite',
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/images/skills/${skill.file}`}
+                        alt={skill.name}
+                        className="skills-icon-img"
+                        width={36}
+                        height={36}
+                      />
+                      <span className="skills-icon-label">{skill.name}</span>
+                    </div>
                   </div>
                 );
               })}
