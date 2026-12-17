@@ -2276,3 +2276,128 @@ body {
   .intern-modal-panel { animation: none; }
   .intern-cert-btn { transition: none; }
 }
+
+/* ===== SKILLS SECTION — ORBIT ANIMATIONS ===== */
+@keyframes skills-rotate-cw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes skills-rotate-ccw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+@keyframes skills-pulse {
+  0%, 100% { box-shadow: 0 0 10px #DC143C, 0 0 20px #DC143C; }
+  50%       { box-shadow: 0 0 20px #DC143C, 0 0 40px #DC143C, 0 0 60px rgba(220,20,60,0.4); }
+}
+
+.skills-heading-container {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.skills-orbit-container {
+  position: relative;
+  width: clamp(540px, 72vw, 720px);
+  height: clamp(540px, 72vw, 720px);
+  margin: 0 auto 4rem;
+  overflow: visible;
+}
+
+.skills-central-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background: #DC143C;
+  border-radius: 50%;
+  animation: skills-pulse 2s ease-in-out infinite;
+  z-index: 10;
+}
+
+.skills-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(220, 57, 70, 0.2);
+  border-radius: 50%;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.skills-icon-wrapper {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.skills-icon-wrapper:hover .skills-icon-label {
+  color: #DC143C;
+}
+
+.skills-icon-img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
+
+.skills-icon-label {
+  font-family: monospace;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  text-align: center;
+  transition: color 0.2s ease;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-theme="light"] .skills-icon-label {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-ring,
+  .skills-icon-wrapper,
+  .skills-central-orb {
+    animation-play-state: paused !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .skills-orbit-container {
+    width: clamp(300px, 90vw, 540px);
+    height: clamp(300px, 90vw, 540px);
+  }
+  .skills-icon-img {
+    width: 28px;
+    height: 28px;
+  }
+  .skills-icon-label {
+    font-size: 9px;
+    max-width: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .skills-orbit-container {
+    width: clamp(280px, 95vw, 320px);
+    height: clamp(280px, 95vw, 320px);
+  }
+  .skills-icon-img {
+    width: 22px;
+    height: 22px;
+  }
+  .skills-icon-label {
+    display: none;
+  }
+}
