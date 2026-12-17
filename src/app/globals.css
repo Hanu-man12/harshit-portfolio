@@ -2326,6 +2326,11 @@ body {
   transform-origin: center center;
 }
 
+/* Counter div: animation-only, no translate; child handles centering */
+.skills-pill-counter {
+  position: relative;
+}
+
 .skills-ring-1 { animation: skills-cw  20s linear infinite; }
 .skills-counter-ring-1 { animation: skills-ccw 20s linear infinite; }
 

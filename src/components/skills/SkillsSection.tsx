@@ -92,25 +92,23 @@ export default function SkillsSection() {
                       transform: `rotate(${angleDeg}deg) translateX(${radius}px)`,
                     }}
                   >
-                    <div
-                      className={`skills-pill-counter skills-counter-ring-${loop.id}`}
-                      style={{
-                        position: 'absolute',
-                        transform: 'translate(-50%, -50%)',
-                      }}
-                    >
-                      <div className="skills-pill">
-                        {iconSrc && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={iconSrc}
-                            width={18}
-                            height={18}
-                            alt={skill}
-                            style={{ display: 'block' }}
-                          />
-                        )}
-                        <span>{skill}</span>
+                    {/* Counter-rotation animation only — no translate here */}
+                    <div className={`skills-pill-counter skills-counter-ring-${loop.id}`}>
+                      {/* Centering translate is on this child, away from the animated transform */}
+                      <div style={{ position: 'absolute', transform: 'translate(-50%, -50%)' }}>
+                        <div className="skills-pill">
+                          {iconSrc && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={iconSrc}
+                              width={18}
+                              height={18}
+                              alt={skill}
+                              style={{ display: 'block' }}
+                            />
+                          )}
+                          <span>{skill}</span>
+                        </div>
                       </div>
                     </div>
                   </div>
