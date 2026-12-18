@@ -1,122 +1,138 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { useReducedMotion } from '@/lib/useReducedMotion';
+import { Marquee3D } from '@/components/ui/Marquee3D';
 
 // Icons confirmed > 400 bytes (real SVGs from public/images/skills/)
+// vercel.svg and pandas.svg both confirmed as real SVGs
 const ICON_MAP: Record<string, string> = {
-  'CSS': '/images/skills/css3.svg',
-  'React': '/images/skills/react.svg',
-  'Vite': '/images/skills/vite.svg',
-  'Tailwind CSS': '/images/skills/tailwindcss.svg',
-  'C': '/images/skills/c.svg',
-  'C++': '/images/skills/cplusplus.svg',
-  'Java': '/images/skills/java.svg',
-  'Python': '/images/skills/python.svg',
-  'PHP': '/images/skills/php.svg',
-  'PostgreSQL': '/images/skills/postgresql.svg',
-  'MySQL': '/images/skills/mysql.svg',
-  'NumPy': '/images/skills/numpy.svg',
-  'Linux': '/images/skills/linux.svg',
-  'Git': '/images/skills/git.svg',
-  'GitHub': '/images/skills/github.svg',
+  'C':            'c.svg',
+  'C++':          'cplusplus.svg',
+  'Java':         'java.svg',
+  'Python':       'python.svg',
+  'PHP':          'php.svg',
+  'PostgreSQL':   'postgresql.svg',
+  'MySQL':        'mysql.svg',
+  'NumPy':        'numpy.svg',
+  'Linux':        'linux.svg',
+  'Git':          'git.svg',
+  'GitHub':       'github.svg',
+  'CSS':          'css3.svg',
+  'React':        'react.svg',
+  'Tailwind CSS': 'tailwindcss.svg',
+  'Vite':         'vite.svg',
+  'HTML':         'html5.svg',
+  'Pandas':       'pandas.svg',
+  'Vercel':       'vercel.svg',
 };
 
-const LOOPS = [
-  { id: 1, skills: ['HTML', 'CSS', 'React', 'Vite', 'Tailwind CSS'] },
-  { id: 2, skills: ['C', 'C++', 'Java', 'Python', 'PHP', 'SQL'] },
-  { id: 3, skills: ['PostgreSQL', 'MySQL', 'Oracle Database', 'Microsoft SQL Server'] },
-  { id: 4, skills: ['DSA', 'OOP', 'DBMS', 'Operating Systems', 'Computer Networks'] },
-  { id: 5, skills: ['NumPy', 'Pandas', 'EDA', 'Statistics', 'ML Fundamentals', 'NLP Fundamentals'] },
-  { id: 6, skills: ['AWS Amplify', 'AWS Lambda', 'Linux', 'Unix', 'Shell Scripting', 'Git', 'GitHub', 'Vercel'] },
+const columns = [
+  {
+    reverse: false,
+    skills: ['C', 'C++', 'Java', 'Python', 'PHP', 'SQL', 'PostgreSQL', 'MySQL', 'Oracle Database'],
+  },
+  {
+    reverse: true,
+    skills: ['Microsoft SQL Server', 'DSA', 'OOP', 'DBMS', 'Operating Systems', 'Computer Networks', 'NumPy', 'Pandas'],
+  },
+  {
+    reverse: true,
+    skills: ['EDA', 'Statistics', 'ML Fundamentals', 'NLP Fundamentals', 'AWS Amplify', 'AWS Lambda', 'Linux', 'Unix', 'Shell Scripting'],
+  },
+  {
+    reverse: false,
+    skills: ['Git', 'GitHub', 'Vercel', 'HTML', 'CSS', 'React', 'Vite', 'Tailwind CSS'],
+  },
 ];
 
-const RADII_DESKTOP = [180, 260, 340, 420, 510, 600];
-const RADII_TABLET  = [126, 182, 238, 294, 357, 420];
-const RADII_MOBILE  = [90,  160, 230, 294, 357, 420];
-
 export default function SkillsSection() {
-  const [radii, setRadii] = useState(RADII_DESKTOP);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const reduced = useReducedMotion();
 
+  // Heading: repeating ~6 s radial-assembly GSAP cycle
   useEffect(() => {
-    function updateRadii() {
-      const w = window.innerWidth;
-      if (w < 768) setRadii(RADII_MOBILE);
-      else if (w < 1024) setRadii(RADII_TABLET);
-      else setRadii(RADII_DESKTOP);
+    const el = headingRef.current;
+    if (!el) return;
+
+    if (reduced) {
+      gsap.set(el, { opacity: 1, y: 0 });
+      return;
     }
-    updateRadii();
-    window.addEventListener('resize', updateRadii);
-    return () => window.removeEventListener('resize', updateRadii);
-  }, []);
+
+    let nextCall: gsap.core.Tween | null = null;
+
+    function runCycle() {
+      if (!el) return;
+      gsap.set(el, { opacity: 0, y: 44 });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          nextCall = gsap.delayedCall(1.1, runCycle) as unknown as gsap.core.Tween;
+        },
+      });
+
+      tl.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' })
+        .to(el, { opacity: 1, duration: 3.6, ease: 'none' })
+        .to(el, { opacity: 0, y: -20, duration: 0.5, ease: 'power2.in' });
+    }
+
+    const init = gsap.delayedCall(0.2, runCycle) as unknown as gsap.core.Tween;
+
+    return () => {
+      init.kill();
+      nextCall?.kill();
+      gsap.killTweensOf(el);
+      gsap.set(el, { clearProps: 'all' });
+    };
+  }, [reduced]);
 
   return (
-    <section id="skills" className="skills-section">
-      <div className="skills-orbit-container">
-        {/* Central heading */}
-        <div className="skills-centre-heading">
-          <h2>
-            <span className="cert-heading-white">SKI</span>
-            <span className="cert-heading-crimson">LLS</span>
-          </h2>
-        </div>
+    <section id="skills" className="cert-section">
+      {/* Heading */}
+      <div className="cert-heading-block">
+        <h2
+          ref={headingRef}
+          className="cert-heading"
+          aria-label="Technical Skills"
+          suppressHydrationWarning
+        >
+          <span className="cert-heading-white">TECHNICAL&nbsp;</span>
+          <span className="cert-heading-crimson">SKILLS</span>
+        </h2>
+      </div>
 
-        {/* Rings */}
-        {LOOPS.map((loop, loopIdx) => {
-          const radius = radii[loopIdx];
-          return (
-            <div
-              key={loop.id}
-              className={`skills-ring skills-ring-${loop.id}`}
-              style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                width: `${radius * 2}px`,
-                height: `${radius * 2}px`,
-                marginLeft: `-${radius}px`,
-                marginTop: `-${radius}px`,
-                borderRadius: '50%',
-              }}
-            >
-              {loop.skills.map((skill, skillIdx) => {
-                const angleDeg = (360 / loop.skills.length) * skillIdx;
-                const iconSrc = ICON_MAP[skill] ?? null;
+      {/* Divider */}
+      <div className="cert-divider-row" aria-hidden="true">
+        <div className="cert-divider-line" />
+        <div className="cert-divider-diamond" />
+        <div className="cert-divider-line" />
+      </div>
+
+      {/* 3D Marquee scene */}
+      <div className="skills-3d-wrapper" aria-label="Technology skills">
+        <div className="skills-3d-scene">
+          {columns.map((col, i) => (
+            <Marquee3D key={i} reverse={col.reverse} pauseOnHover duration={20}>
+              {col.skills.map((skill) => {
+                const iconFile = ICON_MAP[skill];
                 return (
-                  <div
-                    key={skill}
-                    style={{
-                      position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      width: 0,
-                      height: 0,
-                      transform: `rotate(${angleDeg}deg) translateX(${radius}px)`,
-                    }}
-                  >
-                    {/* Counter-rotation animation only — no translate here */}
-                    <div className={`skills-pill-counter skills-counter-ring-${loop.id}`}>
-                      {/* Centering translate is on this child, away from the animated transform */}
-                      <div style={{ position: 'absolute', transform: 'translate(-50%, -50%)' }}>
-                        <div className="skills-pill">
-                          {iconSrc && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={iconSrc}
-                              width={18}
-                              height={18}
-                              alt={skill}
-                              style={{ display: 'block' }}
-                            />
-                          )}
-                          <span>{skill}</span>
-                        </div>
-                      </div>
-                    </div>
+                  <div key={skill} className="skills-pill">
+                    {iconFile && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`/images/skills/${iconFile}`}
+                        alt={skill}
+                        className="skills-pill-icon"
+                      />
+                    )}
+                    <span className="skills-pill-name">{skill}</span>
                   </div>
                 );
               })}
-            </div>
-          );
-        })}
+            </Marquee3D>
+          ))}
+        </div>
       </div>
     </section>
   );
