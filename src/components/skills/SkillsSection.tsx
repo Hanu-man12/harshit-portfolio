@@ -1,7 +1,5 @@
 'use client';
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { useReducedMotion } from '@/lib/useReducedMotion';
+import React from 'react';
 import { Marquee3D } from '@/components/ui/Marquee3D';
 
 // Icons confirmed > 400 bytes (real SVGs from public/images/skills/)
@@ -47,58 +45,13 @@ const columns = [
 ];
 
 export default function SkillsSection() {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const reduced = useReducedMotion();
-
-  // Heading: repeating ~6 s radial-assembly GSAP cycle
-  useEffect(() => {
-    const el = headingRef.current;
-    if (!el) return;
-
-    if (reduced) {
-      gsap.set(el, { opacity: 1, y: 0 });
-      return;
-    }
-
-    let nextCall: gsap.core.Tween | null = null;
-
-    function runCycle() {
-      if (!el) return;
-      gsap.set(el, { opacity: 0, y: 44 });
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          nextCall = gsap.delayedCall(1.1, runCycle) as unknown as gsap.core.Tween;
-        },
-      });
-
-      tl.to(el, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' })
-        .to(el, { opacity: 1, duration: 3.6, ease: 'none' })
-        .to(el, { opacity: 0, y: -20, duration: 0.5, ease: 'power2.in' });
-    }
-
-    const init = gsap.delayedCall(0.2, runCycle) as unknown as gsap.core.Tween;
-
-    return () => {
-      init.kill();
-      nextCall?.kill();
-      gsap.killTweensOf(el);
-      gsap.set(el, { clearProps: 'all' });
-    };
-  }, [reduced]);
-
   return (
     <section id="skills" className="cert-section">
       {/* Heading */}
       <div className="cert-heading-block">
-        <h2
-          ref={headingRef}
-          className="cert-heading"
-          aria-label="Technical Skills"
-          suppressHydrationWarning
-        >
-          <span className="cert-heading-white">TECHNICAL&nbsp;</span>
-          <span className="cert-heading-crimson">SKILLS</span>
+        <h2 className="cert-heading" aria-label="Skills">
+          <span className="cert-heading-white">SKI</span>
+          <span className="cert-heading-crimson">LLS</span>
         </h2>
       </div>
 

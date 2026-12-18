@@ -2438,8 +2438,7 @@ body {
 .skills-3d-scene {
   display: flex;
   gap: 16px;
-  transform: translateX(-100px) translateY(0px) translateZ(-100px) rotateX(20deg) rotateY(-10deg) rotateZ(20deg);
-  perspective: 300px;
+  transform: perspective(300px) translateX(-100px) translateY(0px) translateZ(-100px) rotateX(20deg) rotateY(-10deg) rotateZ(20deg);
   -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
                       linear-gradient(to right, transparent, black 5%, black 95%, transparent);
   mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),

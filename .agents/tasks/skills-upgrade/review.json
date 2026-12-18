@@ -1,5 +1,33 @@
 {
-  "verdict": "APPROVED",
-  "findings": [],
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B1",
+      "title": "Heading text changed from 'SKILLS' to 'TECHNICAL SKILLS'",
+      "file": "src/components/skills/SkillsSection.tsx",
+      "lines": "95-100",
+      "evidence": "Every commit from HEAD~1 back to the initial skills implementation renders 'SKILLS' (cert-heading-white 'SKI' + cert-heading-crimson 'LLS'). The new version renders 'TECHNICAL SKILLS'. User requirement Section 2: 'Preserve its original heading text.'",
+      "consequence": "Section heading reads differently from what the user specified.",
+      "correction": "Restore heading text to match the predecessor: <span class='cert-heading-white'>SKI</span><span class='cert-heading-crimson'>LLS</span>, or confirm with the user whether 'TECHNICAL SKILLS' was the intended original text."
+    },
+    {
+      "id": "B2",
+      "title": "New unrequested GSAP heading animation introduced",
+      "file": "src/components/skills/SkillsSection.tsx",
+      "lines": "57-85",
+      "evidence": "HEAD~1 had no heading animation (static text). The new runCycle / gsap.delayedCall fade-up loop was not in the predecessor and was not requested. User requirement Section 2: 'Preserve its existing heading animation and timing.'",
+      "consequence": "Heading pulses in/out repeatedly — behaviour the user did not request and which may conflict with stated visual intent.",
+      "correction": "Remove the useEffect / runCycle / gsap.delayedCall heading animation block and render the heading as static visible text, unless the user confirms the radial-assembly animation from commit 54a770b should be restored."
+    },
+    {
+      "id": "B3",
+      "title": "perspective: 300px placed on the transformed element instead of its parent",
+      "file": "src/app/globals.css",
+      "lines": "2442",
+      "evidence": ".skills-3d-scene carries both 'transform: translateX(-100px)…rotateX(20deg)…' and 'perspective: 300px' in the same rule. CSS Transforms spec: the perspective property establishes a frustum for child elements, not the element's own transform. The scene's own 3D rotation therefore renders in orthographic projection.",
+      "consequence": "The required 3D depth foreshortening ('Use perspective: 300px', 'Preserve the original visual depth and tilted 3D composition') is absent; the tilted grid looks flat.",
+      "correction": "Either move 'perspective: 300px' to .skills-3d-wrapper (the parent), or change the transform on .skills-3d-scene to include the perspective() function: 'transform: perspective(300px) translateX(-100px) translateY(0px) translateZ(-100px) rotateX(20deg) rotateY(-10deg) rotateZ(20deg);'."
+    }
+  ],
   "reviewDoc": "d:\\harshit-portfolio\\.agents\\tasks\\skills-upgrade\\review.md"
 }
