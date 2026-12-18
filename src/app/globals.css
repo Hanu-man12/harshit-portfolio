@@ -2485,7 +2485,7 @@ body {
 /* === Responsive === */
 @media (max-width: 768px) {
   .skills-3d-scene {
-    transform: translateX(-40px) translateY(0px) translateZ(-60px) rotateX(15deg) rotateY(-8deg) rotateZ(15deg);
+    transform: perspective(300px) translateX(-40px) translateY(0px) translateZ(-60px) rotateX(15deg) rotateY(-8deg) rotateZ(15deg);
     gap: 10px;
   }
   .skills-3d-wrapper {
