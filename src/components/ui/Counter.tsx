@@ -10,5 +10,5 @@ export default function Counter({ target }: { target: number }) {
 
   useEffect(() => { if (inView) spring.set(target); }, [inView, spring, target]);
 
-  return <motion.span ref={ref}>{display}</motion.span>;
+  return <motion.span ref={ref} suppressHydrationWarning>{display}</motion.span>;
 }

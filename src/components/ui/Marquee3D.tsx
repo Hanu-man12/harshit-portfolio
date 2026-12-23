@@ -6,7 +6,7 @@ interface Marquee3DProps {
   className?: string;
   reverse?: boolean;
   pauseOnHover?: boolean;
-  duration?: number; // seconds
+  duration?: number;
 }
 
 export function Marquee3D({
@@ -16,21 +16,31 @@ export function Marquee3D({
   pauseOnHover = false,
   duration = 20,
 }: Marquee3DProps) {
+  // Convert children to an array so we can render two copies with unique keys.
+  // Duplicate keys are the primary cause of hydration mismatches in marquee loops.
+  const items = React.Children.toArray(children);
+
   return (
     <div
       className={className}
-      style={{overflow: 'hidden', display: 'flex', flexDirection: 'column'}}
+      style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+      suppressHydrationWarning
     >
       <div
         className="m3d-track"
         data-reverse={reverse ? 'true' : 'false'}
-        style={{
-          ['--m3d-duration' as string]: `${duration}s`,
-        } as React.CSSProperties}
-        {...(pauseOnHover ? { 'data-pause-on-hover': 'true' } : {})}
+        data-pause-on-hover={pauseOnHover ? 'true' : undefined}
+        style={{ '--m3d-duration': `${duration}s` } as React.CSSProperties}
+        suppressHydrationWarning
       >
-        {children}
-        {children}
+        {/* First copy */}
+        {items.map((child, i) => (
+          <React.Fragment key={`a-${i}`}>{child}</React.Fragment>
+        ))}
+        {/* Second copy — identical content, unique keys — seamless loop */}
+        {items.map((child, i) => (
+          <React.Fragment key={`b-${i}`}>{child}</React.Fragment>
+        ))}
       </div>
     </div>
   );
