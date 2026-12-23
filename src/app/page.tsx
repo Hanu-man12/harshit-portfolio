@@ -5,7 +5,7 @@ import SkillsSection from '@/components/skills/SkillsSection';
 
 export default function Home() {
   return (
-    <main id="main-content">
+    <main id="main-content" suppressHydrationWarning>
       <HeroSection />
       <AboutSection />
       <InternshipSection />
