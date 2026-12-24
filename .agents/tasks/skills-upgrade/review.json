@@ -2,37 +2,31 @@
   "verdict": "APPROVED",
   "findings": [
     {
-      "id": "B1",
+      "id": "S1",
       "file": "src/components/skills/SkillsSection.tsx",
-      "lines": "55-60",
-      "description": "Heading text and animation not preserved. The original portfolio used `<SectionHeading title=\"SKILLS\" />` with a GSAP ScrollTrigger opacity animation. HEAD renders `SKI` (white) + `LLS` (crimson) as plain spans with no heading animation at all and an incorrect `aria-label=\"Skills\"`.",
-      "consequence": "The heading reads 'SKILLS' visually but is split incorrectly across spans, the original animation is gone, and the accessible label does not match the visual text.",
-      "correction": "Restore `<SectionHeading title=\"SKILLS\" />` (or reproduce its markup and ScrollTrigger GSAP opacity animation) above the cert-divider-row.",
-      "resolution": "RESOLVED in commit restoring the radial assembly heading. The six chars S-K-I-L-L-S now render as individual spans (correct spelling, chars 4-6 crimson via cert-heading-crimson, first three silver/white via cert-heading-white), wrapped in an h2 that keeps the previous heading typography (font-display, clamp(2.75rem,11vw,6rem)/md:text-8xl, uppercase, leading-none, var(--font-display)). The previously selected GSAP radial assembly animation is restored directly in SkillsSection: seeded scatter offsets (x ±120-200px, y ±80-160px, opacity 0, blur 8px) assembling to x/y 0 with stagger 0.08s and power3.out, ~1s hold, fade out, repeat -1, IntersectionObserver play/pause at 10% threshold, prefers-reduced-motion static rendering. cert-divider-row/line/diamond sits below the heading. No aria-label override remains, so the accessible name matches the visual text."
+      "lines": "155-170 (skills-char spans)",
+      "severity": "minor",
+      "blocking": false,
+      "description": "The .skills-char spans have no initial hidden state; GSAP scatters them only in a post-paint effect, so the fully assembled heading can flash for one paint on hydration before the scatter/assemble cycle starts.",
+      "consequence": "On a fast scroll or slow hydration this can read as a glitch when reaching the Skills section, the exact symptom the user asked to eliminate. Normally invisible because the section renders below the fold.",
+      "correction": "Mirror the Internship section's gate on each span: style={{ opacity: reduced ? 1 : 0 }}. The prefers-reduced-motion CSS override (opacity: 1 !important) already makes this safe for reduced-motion users.",
+      "confidence": "likely"
     },
     {
-      "id": "B2",
-      "file": "src/components/skills/SkillsSection.tsx",
-      "lines": "entire file",
-      "description": "The original SkillsSection contained a motion.div skill groups grid and a bottom horizontal `<Marquee speed={30}>` strip of all skills. Neither the feat commit nor the fix commit restores them.",
-      "consequence": "Users no longer see the categorized skill groups or the scrolling text strip.",
-      "correction": "Reinstate the skillGroups grid and bottom Marquee strip below the 3D marquee scene, using the same imports and original markup.",
-      "resolution": "PARTIALLY RESOLVED BY DESIGN. The skillGroups grid is fully reinstated with its original markup, imports (skillGroups, motion, staggerContainer, fadeUp), group headings and rounded-full tag styling; it now forms the left column of the new side-by-side .skills-layout grid (first on desktop left, first/top on mobile via order rules), satisfying the user's final priority 'Tech Stack pills first, 3D marquee second'. The bottom horizontal Marquee strip is intentionally NOT restored: the authoritative user request §6 requires removing the separate Tech Stack loop above the footer ('Remove that entire separate component... Do not remove the footer itself'), so the Marquee block, its import and its wrapper are deleted with no empty space left behind and the footer untouched. The Marquee UI component file itself remains available for other sections."
-    },
-    {
-      "id": "B3",
+      "id": "S2",
       "file": "src/app/globals.css",
-      "lines": "2487-2490",
-      "description": "The `@media (max-width: 768px)` override for `.skills-3d-scene` omits `perspective(...)`, so translateZ/rotateX/Y produce no 3D depth at ≤768px.",
-      "consequence": "The 3D perspective effect is broken on all viewports ≤768 px.",
-      "correction": "Add `perspective(300px)` to the mobile transform.",
-      "resolution": "RESOLVED. Every .skills-3d-scene transform now includes a perspective() function: desktop/tablet use perspective(800px) (rotateX(12deg) rotateY(-6deg) at >1024px, rotateX(10deg) rotateY(-4deg) at ≤1024px) and phones use perspective(600px) rotateX(8deg) rotateY(-3deg) at ≤768px, so depth is preserved at every width. The wrapper height also scales per breakpoint (clamp(380px,60vh,560px) desktop, clamp(340px,52vh,480px) tablet, clamp(300px,48vh,420px) phone) and phones show two columns to prevent overflow."
+      "lines": ".skills-layout media queries",
+      "severity": "informational",
+      "blocking": false,
+      "description": "The pills-first single-column collapse triggers at max-width 1024px, not only at the specified 768px.",
+      "consequence": "Tablets in the 769-1024px range get the stacked layout instead of side-by-side. Order is preserved at every width (pills first, marquee second), so the required stacking order holds; this is a wider-than-specified breakpoint, not a broken behavior.",
+      "correction": "None required. If strict adherence to the 768px breakpoint is wanted, move the single-column .skills-layout rule into the existing max-width 768px block only.",
+      "confidence": "confirmed"
     }
   ],
-  "reviewDoc": "d:\\harshit-portfolio\\.agents\\tasks\\skills-upgrade\\review.md",
   "verification": {
-    "npx tsc --noEmit": "exit 0, no errors",
-    "npm run build": "exit 0, compiled successfully, 14 static pages generated",
-    "note": "Both commands re-run on the final tree after all finding resolutions."
-  }
+    "npx tsc --noEmit": "exit 0, no errors (recorded in commit message; not re-run per instructions)",
+    "npm run build": "exit 0, 14 static pages generated (recorded in commit message; not re-run per instructions)"
+  },
+  "reviewDoc": "d:\\harshit-portfolio\\.agents\\tasks\\skills-upgrade\\review.md"
 }

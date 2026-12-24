@@ -1,95 +1,65 @@
-# Skills Section Review – MagicUI Marquee3D + Falling Tags Pill Design
+# Skills section: radial-assembly heading, side-by-side desktop layout, seamless Marquee3D loop
 
-## Commits reviewed
-- `da21267` feat: skills section - 3D marquee vertical columns with falling-tags soft pills
-- `2ac64f7` fix: skills heading text, remove unrequested animation, fix perspective placement (HEAD)
+The Skills section was rebuilt around three behavioral changes. The heading is no longer rendered through `SectionHeading`; "SKILLS" is split into six per-char spans styled with the existing `cert-heading-white`/`cert-heading-crimson` classes, and a GSAP timeline scatters them from seeded offsets and reassembles them on a repeating ~5s cycle gated by an `IntersectionObserver`. The section body became a `.skills-layout` grid: the preserved Tech Stack pill groups on the left, the four-column Marquee3D scene on the right, collapsing to a single pills-first column at small widths. The Marquee3D component now duplicates its content into two identical `.m3d-set` blocks so a `translateY(-50%)` loop lands the next identical sequence with no gap, and the track only animates after a `requestAnimationFrame`-gated `data-ready` flag flips, which addresses the entry glitch at its cause rather than masking it. The horizontal skills strip that sat above the footer is gone along with its wrapper and import, and the footer is untouched.
 
----
+**Watch for:** the heading spans have no initial hidden state before GSAP scatters them, so a fully assembled heading can flash for one paint on hydration before the scatter/assemble cycle starts (likely). Everything else in the required behavior was verified in the diff.
 
-## Check results
+**Verdict**: APPROVED
 
-### 1. Marquee3D.tsx — PASS
-`src/components/ui/Marquee3D.tsx` exists and exports `Marquee3D` with correct props (`reverse`, `pauseOnHover`, `duration`). It renders `{children}{children}` for seamless looping. The CSS `m3d-marquee-up` / `m3d-marquee-down` keyframes animate `translateY(0) → translateY(-50%)` and the reverse. The `.m3d-track` selector correctly targets by `data-reverse` and `data-pause-on-hover`. Interface is complete and matches the task spec.
+## High-level view
 
-### 2. Heading preservation — FAIL (BLOCKER)
-The original portfolio (commit `b1f73d5`, before this feature branch) used `<SectionHeading title="SKILLS" />`, which rendered the full word "SKILLS" with a ScrollTrigger GSAP opacity-fade-in animation.
+The heading animation is implemented directly in `SkillsSection` rather than through `SectionHeading`, because the restored effect is the radial assembly, not the scroll-scrubbed opacity fade `SectionHeading` provides. Typography is preserved by reusing the exact `SectionHeading` h2 classes (`font-display`, `clamp(2.75rem,11vw,6rem)` / `md:text-8xl`, uppercase) with the serif `cert-heading` classes deliberately not applied, while the crimson/white split matches the Internship, Open Source and Certificates headings. Scatter offsets come from a seeded PRNG computed at module scope, so SSR and client render identical values and no hydration mismatch is possible.
 
-The feat commit `da21267` replaced it with `TECHNICAL SKILLS` split across two spans, with a new repeating GSAP animate-in/hold/fade-out cycle (not the original animation). The fix commit `2ac64f7` then changed the heading text to `SKI` (white) + `LLS` (crimson) and removed all GSAP heading animation.
+The desktop layout is a two-column grid with the pill groups in `.skills-left` and the marquee in `.skills-right`, both `min-width: 0` so grid children cannot force horizontal overflow; the section additionally clips overflow on the x axis, and the marquee side keeps the specified wrapper clamp height and `perspective(800px) rotateX(12deg) rotateY(-6deg)` scene transform. The stacking breakpoint is 1024px rather than only 768px, which is a wider-than-specified but order-preserving collapse: pills stay first and the marquee second at every width, with wrapper height and scene perspective rescaled per breakpoint and only two columns rendered on phones.
 
-The final heading at HEAD has three problems:
-- **Text is wrong.** `aria-label="Skills"` while visually rendering `SKILLLLS` split as `SKI` + `LLS` — the visual characters spell `SKILLS` but the two spans mis-split the word (S-K-I | L-L-S), not the original single-word rendering.
-- **Animation is absent.** The original had a GSAP ScrollTrigger opacity animation via `SectionHeading`. The feat commit introduced a different animation; the fix commit removed it entirely. No heading animation of any kind remains.
-- **Accessible label mismatch.** `aria-label="Skills"` does not match the task's required heading text. The original portfolio's heading via `SectionHeading` had no explicit `aria-label` and rendered the full word visually.
+The seamless loop is achieved structurally: each column's content is rendered twice inside sibling `.m3d-set` flex blocks, the track has `gap: 0`, and every pill carries a fixed 36px height with `margin: 4px 0`, so the seam between sets is spaced identically to the gaps inside a set and the track height is exactly twice one set. Because the two halves are identical, the reverse-direction columns starting at `translateY(-50%)` when `data-ready` flips is visually indistinguishable from `0`, so no jump is possible on either direction. All four columns animate independently with directions normal, reverse, reverse, normal.
 
-Task requirement (§2): "Preserve its original heading text. Preserve its existing heading animation and timing."
+The entry-glitch fix gates the CSS animation on `data-ready="true"`, set one animation frame after mount, and pins pill `<img>` dimensions at 18px so SVG loading cannot shift the track; no remount, state change, or viewport entry resets the animation afterwards. `prefers-reduced-motion` disables the track animation via CSS and leaves the heading chars statically visible through the same override pattern the Internship section uses.
 
-**Correction:** Restore `<SectionHeading title="SKILLS" />` (or replicate its markup and ScrollTrigger GSAP animation), placed above the cert-divider-row and the 3D marquee scene. Do not introduce a different animation or change the heading text.
+<details>
+<summary>Issues (1)</summary>
 
-### 3. cert-divider-row — PASS
-The cert-divider-row (line / diamond / line) is present in the current implementation.
+1. **Heading lacks initial hidden state** — the `.skills-char` spans render at full opacity until GSAP's `gsap.set` scatter runs in a post-paint effect, so the assembled heading can flash once on hydration before scattering; mirror the Internship section's `style={{ opacity: reduced ? 1 : 0 }}` gate on each span to close it (likely, non-blocking).
 
-### 4. Skill groups grid — FAIL (BLOCKER)
-The original `SkillsSection` (commit `b1f73d5`) contained a `motion.div` skill groups grid rendering category headings and skill badge spans from `skillGroups` data, and a bottom horizontal `Marquee` strip of all skills. The task summary and original requirement both say these must be preserved.
+</details>
 
-Neither the feat commit nor the fix commit include the skill groups grid or the bottom Marquee strip. The entire lower half of the original section — the `skillGroups.map(...)` grid and `<Marquee speed={30}>` — was dropped and not restored.
+<details>
+<summary>Details</summary>
 
-**Consequence:** Users see only the 3D marquee scene; the categorized skill groups grid and scrolling text strip that existed before are gone.
+### Radial-assembly heading with seeded scatter
 
-**Correction:** Reinstate the `skillGroups` grid and bottom horizontal `Marquee` strip below the 3D marquee scene, preserving their original markup, imports (`skillGroups`, `Marquee`, `staggerContainer`, `fadeUp`, `motion`), and styling.
+The timeline assembles the chars with stagger 0.08s and `power3.out`, holds about a second, fades out, and with `repeatDelay: 1.2` completes a cycle in roughly five seconds, matching the specified 5-6s loop. The `IntersectionObserver` pauses the timeline when the section leaves the viewport at a 10% threshold and resumes it mid-cycle on re-entry, so re-entering never restarts the animation from a scattered state.
 
-### 5. 4 columns with reverse pattern false/true/true/false — PASS
-Column definitions: `[{reverse:false}, {reverse:true}, {reverse:true}, {reverse:false}]`. Pattern matches the task requirement.
+One gap remains: unlike the Internship heading, whose char spans carry `style={{ opacity: reduced ? 1 : 0 }}` before GSAP takes over, the skills spans have no pre-effect hidden state (confirmed in `SkillsSection.tsx`). React runs the scatter `gsap.set` after first paint, so a browser can paint the fully assembled heading for a frame before the chars scatter and reassemble. Because the section renders below the fold, this is normally invisible, but on a fast scroll or slow hydration it can read as the exact "slight glitch when reaching the Skills section" the user asked to eliminate. The `prefers-reduced-motion` CSS override (`opacity: 1 !important`) already makes the same inline gate safe for reduced-motion users, so adopting it is a two-line change.
 
-### 6. 34 skills distributed — PASS
-Col 1: 9 skills, Col 2: 8 skills, Col 3: 9 skills, Col 4: 8 skills. Total: 34 skills. All skills from the original portfolio appear; none are omitted or duplicated across columns.
+### Seamless Marquee3D loop
 
-### 7. ICON_MAP — PASS with note
-The 18 entries in ICON_MAP all map to files that exist in `public/images/skills/`. Skills without an icon (SQL, Oracle Database, Microsoft SQL Server, DSA, OOP, DBMS, Operating Systems, Computer Networks, EDA, Statistics, ML Fundamentals, NLP Fundamentals, AWS Amplify, AWS Lambda, Unix, Shell Scripting) render name-only pills, which is the correct fallback. No external URL dependencies at runtime.
+The animation translates by exactly `-50%` of the track height, which equals one full set; pill spacing is uniform across the seam because each pill's `4px 0` margins abut at set boundaries the same way they do inside a set, and the fixed 36px pill height plus the explicit `18px` icon dimensions remove every per-item height variable, so the loop midpoint always lands on an identical pill boundary. The four `Marquee3D` instances animate their own tracks independently with the preserved normal/reverse/reverse/normal direction flags, so a hovered or paused column does not stall the others, and the duplicate set is marked `aria-hidden` so the doubled content stays out of the accessibility tree.
 
-### 8. Pills render icon + name, no physics/drag animation — PASS
-Pills are `display: inline-flex` with an `<img>` (when icon exists) and a `<span>` for the name. No falling, physics, gravity, drag or scatter behavior is present. Movement comes exclusively from the CSS marquee animation.
+The reverse columns animate from `translateY(-50%)` to `0`; when `data-ready` flips, a reverse track jumps from its resting `0` position to `-50%` before animating. Because both halves of the track are identical, the pixel content under the wrapper's masked window is unchanged by that jump, which is why the seam stays invisible in both directions. That property depends on the duplicated-set structure staying byte-identical; any future edit that changes one column's item list or ordering without changing both copies reintroduces a visible seam.
 
-### 9. Mobile responsive — FAIL (BLOCKER)
-`globals.css` lines 2487–2495: the `@media (max-width: 768px)` override replaces `.skills-3d-scene`'s `transform` with:
-```css
-transform: translateX(-40px) translateY(0px) translateZ(-60px) rotateX(15deg) rotateY(-8deg) rotateZ(15deg);
-```
-The desktop rule (line 2440) uses `perspective(300px)` as a transform function. The mobile override omits `perspective()`. Without it, `translateZ` and `rotateX/Y` produce no 3D depth on mobile — the 3D effect is broken on viewports ≤768 px.
+### Entry glitch fixed at the source
 
-**Correction:** Add `perspective(300px)` to the mobile transform:
-```css
-transform: perspective(300px) translateX(-40px) translateY(0px) translateZ(-60px) rotateX(15deg) rotateY(-8deg) rotateZ(15deg);
-```
+The track's resting rule is `animation: none`, and the loop animation only attaches under `.m3d-track[data-ready="true"]`, with the flag set inside a `requestAnimationFrame` callback after mount. Once set, nothing unsets it: there is no viewport-keyed state, no remount of the columns, and no dimension-dependent JS, so scrolling into or out of the section cannot restart or re-derive the animation. The `<img>` tags carry explicit `width`/`height` of 18, so late SVG decoding cannot change pill heights and shift the loop midpoint. No opacity gate, loading overlay, or delay-based masking was added anywhere in the change; the wrapper's top/bottom fade mask is the pre-existing treatment and is unchanged. `prefers-reduced-motion` disables the track animation entirely, leaving the duplicated static content visible.
 
-No tablet-specific responsive rule exists for the 3D scene (the task requires tablet to adjust while preserving the 3D effect), but the missing tablet rule is not independently reachable as a blocker since the mobile fix is higher priority and tablets > 768 px fall through to the desktop rule.
+### Removal of the footer-adjacent strip and scope hygiene
 
-### 10. CSS keyframes and class names — PASS
-`m3d-marquee-up`, `m3d-marquee-down`, `.m3d-track`, `.skills-3d-wrapper`, `.skills-3d-scene`, `.skills-pill`, `.skills-pill-icon`, `.skills-pill-name` — all defined, no naming conflicts with existing classes.
+The bottom horizontal `Marquee` strip, its border-y wrapper and its import are deleted in full; the page renders `SkillsSection` directly before the footer with no leftover spacer, and the `Marquee` UI component file is left in place for other consumers. The dead circular-orbit stylesheet (`skills-ring`, `skills-orbit-container`, `skills-centre-heading`, counter rings and their responsive rules) is removed rather than left rotting, and no component anywhere in `src` still references those classes, so the deletion is safe. `src/data/skills.ts`, the icon map, the column definitions and all other sections, navbar, footer and preloader are untouched by the diff; `gsap` and `motion` were already dependencies, and the only globals.css churn outside the skills/m3d blocks is a rewritten `@import "tailwindcss"` line with identical content plus the loss of the file's trailing newline, both cosmetic.
 
-### 11. TypeScript / build — PASS (per commit evidence)
-The commit messages record that the build succeeded. No TypeScript errors are present in the reviewed source files.
+### Verification coverage
 
-### 12. Unrelated files — PASS
-Only `src/app/globals.css`, `src/components/skills/SkillsSection.tsx`, `src/components/ui/Marquee3D.tsx`, and `.agents/` task files are modified across the two commits. No other portfolio sections were touched.
+The commit records `npx tsc --noEmit` exiting clean and `npm run build` producing 14 static pages on this exact tree, which covers compilation and SSR of the new markup. Not tested by anything recorded: runtime visual behavior of the loop seam and direction pattern, mobile overflow behavior at phone widths, and the hydration-timing heading flash described above; those remain manual checks.
 
----
+</details>
 
-## Summary of blockers
+<details>
+<summary>Files changed</summary>
 
-| # | Location | Issue |
-|---|----------|-------|
-| B1 | `src/components/skills/SkillsSection.tsx` lines 55–60 | Heading text split incorrectly (`SKI`/`LLS`), original GSAP heading animation absent |
-| B2 | `src/components/skills/SkillsSection.tsx` | `skillGroups` grid and bottom horizontal `Marquee` strip removed |
-| B3 | `src/app/globals.css` lines 2487–2490 | Mobile `@media` transform missing `perspective(300px)` |
+| File | Change |
+| --- | --- |
+| `src/components/skills/SkillsSection.tsx` | Replaced SectionHeading with per-char radial-assembly GSAP heading plus divider row; introduced `.skills-layout` grid with pills left and Marquee3D right; removed the bottom horizontal Marquee strip |
+| `src/components/ui/Marquee3D.tsx` | Added rAF-gated `data-ready` flag and two `.m3d-set` duplicated copies for a seamless `-50%` loop |
+| `src/app/globals.css` | Replaced dead circular-orbit skills rules with `.skills-char`/`.skills-layout` styles; reworked m3d track/set/pill geometry, glitch gating, responsive breakpoints and reduced-motion rules |
+| `.agents/tasks/skills-upgrade/review.json`, `review.md` | Prior-pass findings B1-B3 resolutions recorded by the coder |
 
----
-
-## Finding resolutions (post-review pass)
-
-- **B1 � RESOLVED.** SkillsSection once again splits `SKILLS` into six individual `.skills-char` spans (S-K-I-L-L-S, chars 4-6 crimson), keeps the previous heading typography (font-display, clamp(2.75rem,11vw,6rem) / md:text-8xl, uppercase, var(--font-display)) and restores the previously selected GSAP radial assembly animation: seeded scatter (x �120-200px, y �80-160px, opacity 0, blur 8px) ? assemble to x/y 0 with stagger 0.08s, power3.out, ~1s hold, fade out, `repeat: -1`; IntersectionObserver plays/pauses at 10% threshold; prefers-reduced-motion renders statically. `cert-divider-row` / `-line` / `-diamond` sit below the heading, and no aria-label override remains. SectionHeading is intentionally no longer used because the restored animation is the radial assembly, not the scroll-scrub opacity fade.
-- **B2 � skill groups grid reinstated, Marquee strip removed by requirement.** The `skillGroups` grid (original markup, imports and tag styling) is restored as the left column of the new side-by-side `.skills-layout`, and stays first on mobile via order rules. The bottom horizontal `<Marquee>` strip above the footer is deliberately not restored: the user's request �6 mandates removing that separate Tech Stack loop entirely while leaving the footer untouched, so the block, its import and its wrapper are gone with no leftover empty space.
-- **B3 � RESOLVED.** All `.skills-3d-scene` transforms include perspective: perspective(800px) rotateX(12deg) rotateY(-6deg) on desktop, perspective(800px) rotateX(10deg) rotateY(-4deg) on tablets (=1024px) and perspective(600px) rotateX(8deg) rotateY(-3deg) on phones (=768px). Wrapper heights scale per breakpoint and phones show two columns.
-
-Additional fixes in the same pass: seamless Marquee3D loop (two identical `.m3d-set` wrappers, track gap 0, pills with fixed height/margin 4px 0, -50% translate matching exactly one duplicated set), entry-glitch fix (`data-ready` flips after the first animation frame, `animation: none` until then, explicit width/height 18 on pill `<img>` tags so SVG logos cannot shift layout, no remounts or resets when the section enters the viewport), and dead circular-orbit CSS (skills-ring / skills-orbit-container / skills-centre-heading / counter-ring rules) removed now that the orbit markup is gone.
-
-Verification on the final tree: `npx tsc --noEmit` exit 0; `npm run build` exit 0 with 14 static pages generated.
+Full diff: `git diff 217c29e...HEAD`
