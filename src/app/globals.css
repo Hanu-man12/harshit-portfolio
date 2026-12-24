@@ -2416,8 +2416,9 @@ body {
 .m3d-track {
   display: flex;
   flex-direction: column;
-  width: max-content;
+  align-items: stretch;
   animation: m3d-marquee-up var(--m3d-duration, 20s) linear infinite;
+  will-change: transform;
 }
 .m3d-track[data-reverse="true"] {
   animation-name: m3d-marquee-down;
@@ -2428,23 +2429,25 @@ body {
 
 /* === Skills 3D wrapper and scene === */
 .skills-3d-wrapper {
-  overflow: hidden;
-  height: clamp(360px, 50vh, 520px);
+  overflow: visible;
+  height: clamp(420px, 56vh, 580px);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 2rem 0;
+  margin: 2.5rem 0;
+  /* Clip only vertically so pills don't bleed into adjacent sections */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 .skills-3d-scene {
   display: flex;
-  gap: 16px;
-  transform: perspective(300px) translateX(-100px) translateY(0px) translateZ(-100px) rotateX(20deg) rotateY(-10deg) rotateZ(20deg);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
-                      linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent),
-              linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-  -webkit-mask-composite: intersect;
-  mask-composite: intersect;
+  gap: 20px;
+  /* Subtle tilt — readable at all desktop sizes.
+     rotateZ removed (it was causing the heavy diagonal skew).
+     perspective value increased so foreshortening is gentle.      */
+  transform: perspective(800px) rotateX(12deg) rotateY(-6deg);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 
 /* === Skill pills === */
@@ -2452,7 +2455,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 14px;
+  padding: 7px 16px;
   border-radius: 999px;
   background: rgba(220, 20, 60, 0.08);
   border: 1px solid rgba(220, 20, 60, 0.25);
@@ -2482,15 +2485,29 @@ body {
   color: #1a1a1a;
 }
 
+/* === Reduced motion === */
+@media (prefers-reduced-motion: reduce) {
+  .m3d-track {
+    animation: none !important;
+  }
+}
+
 /* === Responsive === */
+@media (max-width: 1024px) {
+  .skills-3d-scene {
+    transform: perspective(800px) rotateX(10deg) rotateY(-4deg);
+    gap: 14px;
+  }
+}
 @media (max-width: 768px) {
   .skills-3d-scene {
-    transform: perspective(300px) translateX(-40px) translateY(0px) translateZ(-60px) rotateX(15deg) rotateY(-8deg) rotateZ(15deg);
+    transform: perspective(600px) rotateX(8deg) rotateY(-3deg);
     gap: 10px;
   }
   .skills-3d-wrapper {
-    height: clamp(280px, 45vh, 380px);
+    height: clamp(300px, 48vh, 420px);
   }
+  /* Show only 2 columns on mobile */
   .skills-3d-scene > *:nth-child(n+3) {
     display: none;
   }

@@ -23,7 +23,7 @@ export function Marquee3D({
   return (
     <div
       className={className}
-      style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+      style={{ overflow: 'visible', display: 'flex', flexDirection: 'column', flex: '0 0 auto' }}
       suppressHydrationWarning
     >
       <div
