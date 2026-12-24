@@ -81,3 +81,15 @@ Only `src/app/globals.css`, `src/components/skills/SkillsSection.tsx`, `src/comp
 | B1 | `src/components/skills/SkillsSection.tsx` lines 55â€“60 | Heading text split incorrectly (`SKI`/`LLS`), original GSAP heading animation absent |
 | B2 | `src/components/skills/SkillsSection.tsx` | `skillGroups` grid and bottom horizontal `Marquee` strip removed |
 | B3 | `src/app/globals.css` lines 2487â€“2490 | Mobile `@media` transform missing `perspective(300px)` |
+
+---
+
+## Finding resolutions (post-review pass)
+
+- **B1 — RESOLVED.** SkillsSection once again splits `SKILLS` into six individual `.skills-char` spans (S-K-I-L-L-S, chars 4-6 crimson), keeps the previous heading typography (font-display, clamp(2.75rem,11vw,6rem) / md:text-8xl, uppercase, var(--font-display)) and restores the previously selected GSAP radial assembly animation: seeded scatter (x ±120-200px, y ±80-160px, opacity 0, blur 8px) ? assemble to x/y 0 with stagger 0.08s, power3.out, ~1s hold, fade out, `repeat: -1`; IntersectionObserver plays/pauses at 10% threshold; prefers-reduced-motion renders statically. `cert-divider-row` / `-line` / `-diamond` sit below the heading, and no aria-label override remains. SectionHeading is intentionally no longer used because the restored animation is the radial assembly, not the scroll-scrub opacity fade.
+- **B2 — skill groups grid reinstated, Marquee strip removed by requirement.** The `skillGroups` grid (original markup, imports and tag styling) is restored as the left column of the new side-by-side `.skills-layout`, and stays first on mobile via order rules. The bottom horizontal `<Marquee>` strip above the footer is deliberately not restored: the user's request §6 mandates removing that separate Tech Stack loop entirely while leaving the footer untouched, so the block, its import and its wrapper are gone with no leftover empty space.
+- **B3 — RESOLVED.** All `.skills-3d-scene` transforms include perspective: perspective(800px) rotateX(12deg) rotateY(-6deg) on desktop, perspective(800px) rotateX(10deg) rotateY(-4deg) on tablets (=1024px) and perspective(600px) rotateX(8deg) rotateY(-3deg) on phones (=768px). Wrapper heights scale per breakpoint and phones show two columns.
+
+Additional fixes in the same pass: seamless Marquee3D loop (two identical `.m3d-set` wrappers, track gap 0, pills with fixed height/margin 4px 0, -50% translate matching exactly one duplicated set), entry-glitch fix (`data-ready` flips after the first animation frame, `animation: none` until then, explicit width/height 18 on pill `<img>` tags so SVG logos cannot shift layout, no remounts or resets when the section enters the viewport), and dead circular-orbit CSS (skills-ring / skills-orbit-container / skills-centre-heading / counter-ring rules) removed now that the orbit markup is gone.
+
+Verification on the final tree: `npx tsc --noEmit` exit 0; `npm run build` exit 0 with 14 static pages generated.

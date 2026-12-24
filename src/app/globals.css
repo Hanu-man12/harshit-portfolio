@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 [data-theme="dark"] {
   --bg: #050505;
@@ -2277,132 +2277,28 @@ body {
   .intern-cert-btn { transition: none; }
 }
 
-/* ===== SKILLS SECTION — CIRCULAR PILL LOOPS ===== */
-@keyframes skills-cw  { from { transform: rotate(0deg);   } to { transform: rotate(360deg);  } }
-@keyframes skills-ccw { from { transform: rotate(0deg);   } to { transform: rotate(-360deg); } }
-
-.skills-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 60px 0 80px;
-  overflow: hidden;
+/* ===== SKILLS SECTION — RADIAL ASSEMBLY HEADING + 3D MARQUEE COLUMNS ===== */
+/* Per-char spans of the SKILLS heading; GSAP scatters/assembles them.
+   Kept static under prefers-reduced-motion (see block below). */
+.skills-char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
 }
-
-.skills-orbit-container {
-  width: clamp(400px, 85vw, 1240px);
-  height: clamp(400px, 85vw, 1240px);
-  position: relative;
+/* Side-by-side layout: Tech Stack pills left, 3D marquee columns right. */
+.skills-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+  padding: 0 clamp(24px, 5vw, 80px);
+  max-width: 1400px;
   margin: 0 auto;
+  min-width: 0;
 }
+.skills-left { min-width: 0; }
+.skills-right { min-width: 0; }
 
-.skills-centre-heading {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  text-align: center;
-  border-radius: 50%;
-  border: 1px solid rgba(220,57,70,0.4);
-  padding: 20px;
-  background: rgba(0,0,0,0.8);
-  width: 120px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 20px rgba(220,57,70,0.15);
-}
-.skills-centre-heading h2 {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  margin: 0;
-  line-height: 1;
-}
-
-.skills-ring {
-  transform-origin: center center;
-}
-
-/* Counter div: animation-only, no translate; child handles centering */
-.skills-pill-counter {
-  position: relative;
-}
-
-.skills-ring-1 { animation: skills-cw  20s linear infinite; }
-.skills-counter-ring-1 { animation: skills-ccw 20s linear infinite; }
-
-.skills-ring-2 { animation: skills-ccw 28s linear infinite; }
-.skills-counter-ring-2 { animation: skills-cw  28s linear infinite; }
-
-.skills-ring-3 { animation: skills-cw  36s linear infinite; }
-.skills-counter-ring-3 { animation: skills-ccw 36s linear infinite; }
-
-.skills-ring-4 { animation: skills-ccw 44s linear infinite; }
-.skills-counter-ring-4 { animation: skills-cw  44s linear infinite; }
-
-.skills-ring-5 { animation: skills-cw  52s linear infinite; }
-.skills-counter-ring-5 { animation: skills-ccw 52s linear infinite; }
-
-.skills-ring-6 { animation: skills-ccw 60s linear infinite; }
-.skills-counter-ring-6 { animation: skills-cw  60s linear infinite; }
-
-.skills-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
-  background: rgba(10,0,0,0.75);
-  border: 1px solid rgba(220,57,70,0.35);
-  white-space: nowrap;
-  cursor: default;
-  backdrop-filter: blur(4px);
-  transition: border-color 0.2s, color 0.2s;
-}
-.skills-pill span {
-  font-family: monospace;
-  font-size: 12px;
-  color: #fff;
-  line-height: 1;
-}
-.skills-pill:hover {
-  border-color: #DC3946;
-}
-.skills-pill:hover span {
-  color: #DC3946;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skills-ring-1, .skills-ring-2, .skills-ring-3,
-  .skills-ring-4, .skills-ring-5, .skills-ring-6,
-  .skills-counter-ring-1, .skills-counter-ring-2, .skills-counter-ring-3,
-  .skills-counter-ring-4, .skills-counter-ring-5, .skills-counter-ring-6 {
-    animation-play-state: paused !important;
-  }
-}
-
-@media (max-width: 1023px) {
-  .skills-orbit-container {
-    width: clamp(300px, 90vw, 870px);
-    height: clamp(300px, 90vw, 870px);
-  }
-}
-
-@media (max-width: 767px) {
-  .skills-ring-4,
-  .skills-ring-5,
-  .skills-ring-6 { display: none; }
-  .skills-orbit-container {
-    width: clamp(250px, 95vw, 500px);
-    height: clamp(250px, 95vw, 500px);
-  }
-}
-
-/* === Marquee3D keyframes === */
+/* === Marquee3D keyframes — translate exactly one duplicated set === */
 @keyframes m3d-marquee-up {
   from { transform: translateY(0); }
   to   { transform: translateY(-50%); }
@@ -2411,30 +2307,39 @@ body {
   from { transform: translateY(-50%); }
   to   { transform: translateY(0); }
 }
-
-/* === Marquee3D track === */
+/* === Marquee3D track — no animation until layout is ready (fixes entry glitch) === */
 .m3d-track {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  animation: m3d-marquee-up var(--m3d-duration, 20s) linear infinite;
+  gap: 0;
+  animation: none;
   will-change: transform;
 }
-.m3d-track[data-reverse="true"] {
+.m3d-track[data-ready="true"] {
+  animation: m3d-marquee-up var(--m3d-duration, 20s) linear infinite;
+}
+.m3d-track[data-ready="true"][data-reverse="true"] {
   animation-name: m3d-marquee-down;
 }
 .m3d-track[data-pause-on-hover="true"]:hover {
   animation-play-state: paused;
 }
-
+/* Each duplicated copy of the full column sequence lives in one stable set,
+   so the track height is exactly 2x the single-set height and the -50% loop
+   lands the next identical sequence with no gap, jump or visible reset. */
+.m3d-set {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 100%;
+}
 /* === Skills 3D wrapper and scene === */
 .skills-3d-wrapper {
   overflow: visible;
-  height: clamp(420px, 56vh, 580px);
+  height: clamp(380px, 60vh, 560px);
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin: 2.5rem 0;
+  justify-content: flex-start;
   /* Clip only vertically so pills don't bleed into adjacent sections */
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
@@ -2442,20 +2347,20 @@ body {
 .skills-3d-scene {
   display: flex;
   gap: 20px;
+  max-width: 100%;
   /* Subtle tilt — readable at all desktop sizes.
-     rotateZ removed (it was causing the heavy diagonal skew).
-     perspective value increased so foreshortening is gentle.      */
+     perspective value kept high so foreshortening is gentle.        */
   transform: perspective(800px) rotateX(12deg) rotateY(-6deg);
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
 }
-
-/* === Skill pills === */
+/* === Skill pills — fixed height and margin keep duplicated sets identical === */
 .skills-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 16px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: 999px;
   background: rgba(220, 20, 60, 0.08);
   border: 1px solid rgba(220, 20, 60, 0.25);
@@ -2463,12 +2368,17 @@ body {
   font-size: 13px;
   font-family: var(--font-mono);
   white-space: nowrap;
-  margin: 5px 0;
+  margin: 4px 0;
+  flex-shrink: 0;
+  width: fit-content;
   transition: background 0.2s, border-color 0.2s;
 }
 .skills-pill:hover {
   background: rgba(220, 20, 60, 0.18);
   border-color: rgba(220, 20, 60, 0.6);
+}
+.skills-pill:hover .skills-pill-name {
+  color: #DC3946;
 }
 .skills-pill-icon {
   width: 18px;
@@ -2478,28 +2388,53 @@ body {
 }
 .skills-pill-name {
   line-height: 1;
+  font-family: inherit;
+  font-size: inherit;
 }
 [data-theme="light"] .skills-pill {
   background: rgba(220, 20, 60, 0.06);
   border-color: rgba(220, 20, 60, 0.3);
   color: #1a1a1a;
 }
-
+[data-theme="light"] .skills-pill:hover .skills-pill-name {
+  color: #a30d22;
+}
 /* === Reduced motion === */
 @media (prefers-reduced-motion: reduce) {
   .m3d-track {
     animation: none !important;
   }
+  .skills-char {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }
-
-/* === Responsive === */
+/* === Responsive — pills first, marquee second at every width === */
 @media (max-width: 1024px) {
+  .skills-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 0 clamp(16px, 4vw, 40px);
+  }
+  .skills-left { order: 1; }
+  .skills-right { order: 2; }
+  .skills-3d-wrapper {
+    height: clamp(340px, 52vh, 480px);
+    justify-content: center;
+  }
   .skills-3d-scene {
     transform: perspective(800px) rotateX(10deg) rotateY(-4deg);
     gap: 14px;
   }
 }
 @media (max-width: 768px) {
+  .skills-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .skills-left { order: 1; }
+  .skills-right { order: 2; }
   .skills-3d-scene {
     transform: perspective(600px) rotateX(8deg) rotateY(-3deg);
     gap: 10px;
@@ -2507,8 +2442,12 @@ body {
   .skills-3d-wrapper {
     height: clamp(300px, 48vh, 420px);
   }
-  /* Show only 2 columns on mobile */
+  /* Show only 2 columns on phones */
   .skills-3d-scene > *:nth-child(n+3) {
     display: none;
+  }
+  .skills-pill {
+    padding: 0 12px;
+    font-size: 12px;
   }
 }
