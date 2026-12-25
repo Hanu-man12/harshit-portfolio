@@ -44,7 +44,23 @@ const ICON_MAP: Record<string, string> = {
   'Vercel':       'vercel.svg',
 };
 
-// ── 3D marquee columns — directions: normal, reverse, reverse, normal ──
+// Category colour map for left-side tech stack pills
+const CATEGORY_COLORS: Record<string, string> = {
+  'Languages':       'rgba(59,130,246,0.15)',   // blue
+  'Databases':       'rgba(139,92,246,0.15)',   // purple
+  'CS Fundamentals': 'rgba(100,116,139,0.15)',  // slate/silver
+  'Data / AI':       'rgba(16,185,129,0.15)',   // green
+  'Cloud / DevOps':  'rgba(220,20,60,0.15)',    // crimson
+  'Web':             'rgba(234,179,8,0.12)',    // amber
+};
+const CATEGORY_BORDER: Record<string, string> = {
+  'Languages':       'rgba(59,130,246,0.4)',
+  'Databases':       'rgba(139,92,246,0.4)',
+  'CS Fundamentals': 'rgba(100,116,139,0.4)',
+  'Data / AI':       'rgba(16,185,129,0.4)',
+  'Cloud / DevOps':  'rgba(220,20,60,0.4)',
+  'Web':             'rgba(234,179,8,0.35)',
+};
 const columns = [
   {
     reverse: false,
@@ -159,8 +175,8 @@ export default function SkillsSection() {
       <div className="cert-heading-block">
         <h2
           ref={headingRef}
-          className="font-display text-[clamp(2.75rem,11vw,6rem)] md:text-8xl text-[var(--text)] uppercase leading-none"
-          style={{ fontFamily: 'var(--font-display)', position: 'relative', display: 'inline-flex', gap: 0 }}
+          className="cert-heading"
+          style={{ position: 'relative', display: 'inline-flex', gap: 0 }}
           suppressHydrationWarning
         >
           {HEADING_CHARS.map((char, i) => (
@@ -173,7 +189,7 @@ export default function SkillsSection() {
             </span>
           ))}
         </h2>
-        <div className="cert-divider-row" aria-hidden="true">
+        <div className="cert-divider-row" aria-hidden="true" style={{ marginBottom: '2.5rem' }}>
           <div className="cert-divider-line" />
           <div className="cert-divider-diamond" />
           <div className="cert-divider-line" />
@@ -200,7 +216,12 @@ export default function SkillsSection() {
                   {group.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="text-sm px-3 py-1 rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                      className="text-sm px-3 py-1 rounded-full border transition-colors"
+                      style={{
+                        background: CATEGORY_COLORS[group.group] ?? 'rgba(220,20,60,0.08)',
+                        borderColor: CATEGORY_BORDER[group.group] ?? 'rgba(220,20,60,0.25)',
+                        color: 'var(--text-muted)',
+                      }}
                     >
                       {skill}
                     </span>
@@ -221,16 +242,20 @@ export default function SkillsSection() {
                     const iconFile = ICON_MAP[skill];
                     return (
                       <div key={skill} className="skills-pill">
-                        {iconFile && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={`/images/skills/${iconFile}`}
-                            alt={skill}
-                            className="skills-pill-icon"
-                            width={18}
-                            height={18}
-                          />
-                        )}
+                        {/* Reserved logo slot — same size whether SVG present or not */}
+                        <span className="skills-pill-logo-slot">
+                          {iconFile && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={`/images/skills/${iconFile}`}
+                              alt=""
+                              aria-hidden="true"
+                              className="skills-pill-icon"
+                              width={18}
+                              height={18}
+                            />
+                          )}
+                        </span>
                         <span className="skills-pill-name">{skill}</span>
                       </div>
                     );

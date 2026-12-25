@@ -2283,11 +2283,12 @@ body {
 .skills-char {
   display: inline-block;
   will-change: transform, opacity, filter;
+  opacity: 0;  /* hidden until GSAP sets initial scatter position */
 }
 /* Side-by-side layout: Tech Stack pills left, 3D marquee columns right. */
 .skills-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.2fr;
   gap: 48px;
   align-items: start;
   padding: 0 clamp(24px, 5vw, 80px);
@@ -2339,38 +2340,35 @@ body {
   height: clamp(380px, 60vh, 560px);
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  /* Clip only vertically so pills don't bleed into adjacent sections */
+  justify-content: center;
+  /* Fade only top/bottom — no horizontal clipping of columns */
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 .skills-3d-scene {
   display: flex;
-  gap: 20px;
-  max-width: 100%;
-  /* Subtle tilt — readable at all desktop sizes.
-     perspective value kept high so foreshortening is gentle.        */
+  gap: 12px;
+  /* Subtle tilt — readable at all desktop sizes */
   transform: perspective(800px) rotateX(12deg) rotateY(-6deg);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 /* === Skill pills — fixed height and margin keep duplicated sets identical === */
 .skills-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 0;
   height: 36px;
-  padding: 0 16px;
+  width: 200px;           /* Fixed — based on "Microsoft SQL Server" as master */
+  padding: 0 12px;
   border-radius: 999px;
   background: rgba(220, 20, 60, 0.08);
   border: 1px solid rgba(220, 20, 60, 0.25);
   color: var(--text, #fff);
-  font-size: 13px;
+  font-size: 12px;
   font-family: var(--font-mono);
   white-space: nowrap;
   margin: 4px 0;
   flex-shrink: 0;
-  width: fit-content;
+  overflow: hidden;
   transition: background 0.2s, border-color 0.2s;
 }
 .skills-pill:hover {
@@ -2380,16 +2378,29 @@ body {
 .skills-pill:hover .skills-pill-name {
   color: #DC3946;
 }
+/* Reserved logo slot — always 18px wide, empty when no SVG */
+.skills-pill-logo-slot {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 7px;
+}
 .skills-pill-icon {
   width: 18px;
   height: 18px;
   object-fit: contain;
   flex-shrink: 0;
+  display: block;
 }
 .skills-pill-name {
   line-height: 1;
-  font-family: inherit;
-  font-size: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
 }
 [data-theme="light"] .skills-pill {
   background: rgba(220, 20, 60, 0.06);
@@ -2445,9 +2456,5 @@ body {
   /* Show only 2 columns on phones */
   .skills-3d-scene > *:nth-child(n+3) {
     display: none;
-  }
-  .skills-pill {
-    padding: 0 12px;
-    font-size: 12px;
   }
 }
